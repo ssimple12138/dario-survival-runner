@@ -55,12 +55,12 @@
   }
   .easter-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; padding: 18px; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; padding: 18px; overflow-y: auto; }
   .overlay.hidden { display: none; }
 
   .start-card {
-    background: rgba(250, 246, 240, 0.96); color: #1F1E1D; border: 1px solid rgba(31, 30, 29, 0.14);
-    border-radius: 18px; padding: 18px 24px; max-width: 600px; width: 100%; text-align: center;
+    background: rgba(250, 246, 240, 0.97); color: #1F1E1D; border: 1px solid rgba(31, 30, 29, 0.14);
+    border-radius: 18px; padding: 18px 24px; max-width: 600px; width: 100%; text-align: center; margin: auto;
     box-shadow: 0 20px 50px rgba(0,0,0,0.25);
   }
   .start-head { display: flex; align-items: center; gap: 18px; text-align: left; }
@@ -81,28 +81,30 @@
   .accent-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .ghost-btn { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; opacity: 0.85; }
 
-  .ban-backdrop { background: rgba(14, 14, 13, 0.82); }
+  .ban-backdrop { background: rgba(14, 14, 13, 0.84); }
   .ban-card {
-    background: #FFFFFF; color: #1F1E1D; border-radius: 16px; max-width: 540px; width: 100%;
+    background: #FFFFFF; color: #1F1E1D; border-radius: 16px; max-width: 540px; width: 100%; margin: auto;
     padding: 18px 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); text-align: left; border: 1px solid rgba(0,0,0,0.08);
   }
   .ban-card.final-dark { background: #1B1B19; color: #F5F2EB; border: 1px solid rgba(255,255,255,0.12); }
   .ban-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .claude-wordmark { display: flex; align-items: center; gap: 7px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 700; }
   .ban-body { display: flex; gap: 16px; align-items: flex-start; }
-  .ban-portrait { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(217,119,87,0.7); margin-top: 4px; }
-  .ban-title { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; margin: 4px 0 6px; }
+  .ban-portrait { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(217,119,87,0.75); margin-top: 4px; background: #141413; }
+  .ban-title-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
+  .ban-hammer-icon { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
+  .ban-title { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; margin: 0; }
   .ban-desc { font-size: 13px; line-height: 1.5; margin: 0 0 6px; opacity: 0.85; }
   .ban-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
   .stat-box { background: rgba(128,128,128,0.1); border-radius: 10px; padding: 8px; text-align: center; }
   .stat-box .val { font-size: 17px; font-weight: 800; color: #D97757; font-variant-numeric: tabular-nums; }
   .stat-box .lbl { font-size: 10px; opacity: 0.72; margin-top: 2px; }
-  .ban-fineprint { font-size: 11px; opacity: 0.62; margin: 8px 0 14px; line-height: 1.4; }
+  .ban-fineprint { font-size: 11px; opacity: 0.65; margin: 8px 0 14px; line-height: 1.4; }
   .ban-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .revive-box {
     background: #14171A; color: #F5F8FA; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
-    padding: 20px 24px; max-width: 460px; width: 100%; text-align: left; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    padding: 20px 24px; max-width: 480px; width: 100%; text-align: left; margin: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
   }
   .x-like-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-size: 26px; font-weight: 800; color: #F91880; font-variant-numeric: tabular-nums; }
   .x-reply {
@@ -117,24 +119,38 @@
   .countdown.hidden { display: none; }
   .appeal-img { float: right; width: 88px; height: 88px; margin: 0 0 6px 12px; image-rendering: pixelated; }
   .reply-portrait { float: left; width: 40px; height: 40px; border-radius: 50%; margin: 0 10px 4px 0; object-fit: cover; background: #10162B; }
+  .share-card-box {
+    background: #1B1B19; color: #F5F2EB; border: 1px solid rgba(217,119,87,0.45); border-radius: 16px;
+    padding: 16px 20px; max-width: 560px; width: 100%; margin: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  .share-preview-img { width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); display: block; margin: 10px 0; }
 
   .mobile-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #B4AEA3; }
   .touch-btns { display: flex; gap: 10px; width: 100%; max-width: 360px; }
   .touch-btn {
-    flex: 1; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+    flex: 1; padding: 12px 14px; min-height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
     background: rgba(255,255,255,0.08); color: #F5F2EB; font-size: 13px; font-weight: 700; cursor: pointer; touch-action: none;
   }
   .touch-btn:active { background: rgba(217, 119, 87, 0.35); border-color: #D97757; }
 
-  @media (max-width: 680px) {
-    .shell { padding: 8px 10px; }
-    .stage-pills { grid-template-columns: 1fr; }
-    .ban-stats { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 680px), (max-height: 620px) {
+    .shell { padding: 8px 10px; gap: 8px; }
+    .stage-wrap { aspect-ratio: 16 / 9.2; min-height: 225px; }
+    .overlay { position: fixed; inset: 0; align-items: flex-start; padding: 12px; background: rgba(14, 14, 13, 0.78); }
+    .start-card, .ban-card, .revive-box, .share-card-box { padding: 14px 16px; }
+    .start-head { gap: 12px; }
+    .stage-pills { grid-template-columns: 1fr; gap: 6px; margin: 10px 0; }
+    .ban-stats { grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; }
     .brand-title { font-size: 16px; }
     .hint-desktop { display: none; }
-    .portrait { width: 84px; height: 84px; }
+    .portrait { width: 72px; height: 72px; }
     .start-card h1 { font-size: 20px; }
-    .ban-portrait { display: none; }
+    .ban-portrait { width: 58px; height: 58px; border-radius: 10px; }
+    .ban-title { font-size: 20px; }
+    .ban-hammer-icon { width: 30px; height: 30px; }
+    .ban-actions .primary-btn, .ban-actions .accent-btn, .ban-actions .ghost-btn { width: 100%; }
+    .touch-btns { max-width: 100%; }
+    .touch-btn { min-height: 50px; font-size: 14px; }
   }
 </style>
 </head>
@@ -209,12 +225,10 @@
         <div class="ban-body">
           <img class="ban-portrait" id="banPortrait" alt="Dario portrait" />
           <div style="flex:1">
-            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="8" y="18" width="24" height="17" rx="3"/>
-              <path d="M13 18V12a7 7 0 0 1 14 0v6"/>
-              <circle cx="20" cy="25" r="2.2"/><path d="M20 27.2V31"/>
-            </svg>
-            <div class="ban-title" id="banTitle">Your account is on hold</div>
+            <div class="ban-title-row">
+              <img class="ban-hammer-icon" id="banHammerIcon" alt="BAN HAMMER" />
+              <div class="ban-title" id="banTitle">Your account is on hold</div>
+            </div>
             <p class="ban-desc" id="banDesc"></p>
           </div>
         </div>
@@ -263,6 +277,18 @@
         <button class="accent-btn revive-continue" id="reviveContinueBtn" type="button">Back to work &#9654; (Space)</button>
       </div>
     </div>
+
+    <div class="overlay ban-backdrop hidden" id="sharePreviewOverlay">
+      <div class="share-card-box">
+        <div style="font-size:13px;font-weight:700;color:#D97757;">SCORE CARD READY &mdash; SAVE OR SHARE</div>
+        <img class="share-preview-img" id="sharePreviewImg" alt="Claude Account Hold Notice score card" />
+        <div style="font-size:11px;color:#B4AEA3;margin-bottom:10px;">Tap Download or long-press the image on mobile to save.</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a class="accent-btn" id="shareDownloadLink" download="dario-claude-ban.png" style="text-decoration:none;">Download PNG</a>
+          <button class="ghost-btn" id="closeSharePreviewBtn" type="button">Back</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="mobile-bar">
@@ -301,6 +327,9 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   var reviveContinueBtn = document.getElementById('reviveContinueBtn');
   var reviveStatsEl = document.getElementById('reviveStats');
   var countdownEl = document.getElementById('countdownEl');
+  var sharePreviewOverlay = document.getElementById('sharePreviewOverlay');
+  var sharePreviewImg = document.getElementById('sharePreviewImg');
+  var shareDownloadLink = document.getElementById('shareDownloadLink');
   var reviveReady = false;
 
   // ---------- Embedded images ----------
@@ -316,6 +345,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   });
   document.getElementById('titlePortrait').src = window.DARIO_ASSETS.images.portrait;
   document.getElementById('banPortrait').src = window.DARIO_ASSETS.images.portraitShocked;
+  document.getElementById('banHammerIcon').src = window.DARIO_ASSETS.images.banHammerIcon;
   document.getElementById('appealImg').src = window.DARIO_ASSETS.images.appeal;
   document.getElementById('relievedImg').src = window.DARIO_ASSETS.images.portraitRelieved;
 
@@ -448,8 +478,8 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
       game.clouds.push({ x: 140 + i * 175, y: 62 + (i % 3) * 42, w: 58 + (i % 2) * 24, speed: 24 + (i % 3) * 10 });
     }
     game.vipCruisers = [
-      { x: 180, label: 'BIG V (1.4M) - VIP IMMUNITY LANE', speed: 120 },
-      { x: 640, label: 'INFLUENCER VIP - IMMUNITY', speed: 135 }
+      { x: 120, label: 'BIG V (1.4M) - VIP IMMUNITY LANE', speed: 95 },
+      { x: 600, label: 'INFLUENCER VIP - IMMUNITY', speed: 112 }
     ];
   }
   initDecor();
@@ -459,9 +489,16 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     newsTicker.classList.add('show');
     game.tickerTimer = duration || 4.6;
     play('stage-up', 0.75);
-    setTimeout(function() { play('news-alert', 0.55); }, 260);
+    setTimeout(function() { if (game.phase === 'RUNNING') play('news-alert', 0.55); }, 260);
   }
   var easterTimerId = null;
+  var easterSeqTimers = [];
+  function clearEasterTimers() {
+    clearTimeout(easterTimerId);
+    easterSeqTimers.forEach(clearTimeout);
+    easterSeqTimers = [];
+    easterToast.classList.remove('show');
+  }
   function showEasterToast(htmlMsg, duration) {
     easterToast.innerHTML = htmlMsg;
     easterToast.classList.add('show');
@@ -484,6 +521,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   function startNewRun(isAltAccount) {
     if (isAltAccount) game.altAccountNum += 1;
     altAccountBadge.textContent = (isAltAccount || game.altAccountNum > 1 ? 'Alt account #' : 'Account #') + game.altAccountNum;
+    document.getElementById('titlePortrait').src = window.DARIO_ASSETS.images[game.altAccountNum > 1 ? 'portraitAlt' : 'portrait'];
     game.phase = 'COUNTDOWN';
     game.stage = 1;
     game.revivedThisRun = false;
@@ -491,17 +529,21 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     game.speed = game.baseSpeed;
     game.shakeTimer = 0; game.hitstopTimer = 0; game.tickerTimer = 0;
     game.easterTriggered = false;
+    clearEasterTimers();
     game.hasShield = false; game.shieldTimer = 0;
     game.isoParts = { token: false, context: false, shield: false };
     game.isolatedTimer = 0; game.iFrames = 0;
+    game.keys = { jump: false, duck: false };
     var p = game.player;
     p.y = GROUND_Y; p.vy = 0; p.posture = 'RUN'; p.grounded = true; p.coyoteTimer = 0; p.jumpBuffer = 0;
     game.obstacles = []; game.collectibles = []; game.particles = []; game.floatingTexts = [];
     game.spawnTimer = 1.05; game.collectTimer = 0.7; game.powerupTimer = 6.0;
+    tickerText.textContent = 'Outside researchers disclose a Claude safety incident. Policy is being tightened.';
     newsTicker.classList.remove('show');
     startOverlay.classList.add('hidden');
     banOverlay.classList.add('hidden');
     reviveOverlay.classList.add('hidden');
+    sharePreviewOverlay.classList.add('hidden');
     runCountdown(function() {
       game.phase = 'RUNNING';
       play('call-claude', 0.7);
@@ -513,11 +555,11 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     if (newStage <= game.stage || newStage > 3) return;
     game.stage = newStage;
     if (newStage === 2) {
-      showTicker('Outside researchers disclose a Claude safety controversy. Risk controls tighten. Entering Stage 2: Light Workaround', 5.2);
+      showTicker('Outside researchers disclose a Claude safety incident. Policy is being tightened. Entering Stage 2: Light Workaround', 5.2);
       addFloatText(W / 2, 190, 'STAGE 2 - Light Workaround (duck under BE GOOD banners!)', '#D97757');
     } else if (newStage === 3) {
-      showTicker('1:17 AM: major safety incident disclosed. New safety layer online. Entering Stage 3: Isolated Environment', 5.6);
-      addFloatText(W / 2, 205, 'STAGE 3 - 1:17 AM Isolated Environment', '#34D399');
+      showTicker('01:17 AM: Major safety incident disclosed. Ban wave active. Entering Stage 3: Isolated Environment', 5.6);
+      addFloatText(W / 2, 205, 'STAGE 3 - 01:17 AM Isolated Environment', '#34D399');
     }
   }
 
@@ -525,6 +567,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     game.phase = 'BANNED';
     game.hitstopTimer = 0.14;
     game.shakeTimer = 0.35;
+    clearEasterTimers();
     stopBgm();
     play('hit', 0.8);
     setTimeout(function() { play('ban', 0.8); }, 160);
@@ -639,8 +682,8 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     game.score += 100;
     play('call-claude', 0.7);
     showEasterToast('<b>Claude:</b> "I cannot verify your identity."', 1800);
-    setTimeout(function() { if (game.phase === 'RUNNING') showEasterToast('<b>Dario:</b> "...Keep pushing."', 1600); }, 1850);
-    setTimeout(function() { if (game.phase === 'RUNNING') { showEasterToast('<b>System:</b> "Welcome back, Dario." (+100 bonus)', 2200); play('win', 0.6); } }, 3550);
+    easterSeqTimers.push(setTimeout(function() { if (game.phase === 'RUNNING') showEasterToast('<b>Dario:</b> "...Keep pushing."', 1600); }, 1850));
+    easterSeqTimers.push(setTimeout(function() { if (game.phase === 'RUNNING') { showEasterToast('<b>System:</b> "Welcome back, Dario." (+100 bonus)', 2200); play('win', 0.6); } }, 3550));
   }
 
   // ---------- Share card ----------
@@ -655,7 +698,11 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     g.restore();
     g.fillStyle = '#F5F2EB'; g.font = 'bold 34px Georgia, serif';
     g.fillText('Claude - Account Hold Notice', 136, 103);
-    var portrait = IMG.portrait;
+    var hammer = IMG.banHammerIcon;
+    if (hammer && hammer.complete && hammer.naturalWidth) {
+      g.drawImage(hammer, 902, 74, 68, 68);
+    }
+    var portrait = (game.altAccountNum > 1 ? IMG.portraitAlt : IMG.portraitShocked) || IMG.portrait;
     if (portrait && portrait.complete && portrait.naturalWidth) {
       g.save(); g.beginPath(); g.arc(1060, 150, 78, 0, Math.PI * 2); g.clip();
       g.drawImage(portrait, 982, 72, 156, 156); g.restore();
@@ -681,12 +728,24 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     g.fillStyle = '#9CA3AF'; g.font = '22px sans-serif';
     g.fillText('Tool Calls: ' + game.toolCalls + '  |  File Edits: ' + game.fileEdits + '  |  Account #' + game.altAccountNum, 72, 505);
     g.fillStyle = '#F5F2EB'; g.font = 'bold 24px sans-serif';
-    g.fillText('Dario Survival: Dino Run - the runner where 4,000 likes get you unbanned', 72, 560);
+    g.fillText('Dario Survival: Dino Run - the runner where 4,000 likes get you unbanned', 72, 548);
+    g.font = 'bold 26px sans-serif';
+    g.fillStyle = '#D97757';
+    g.fillText('Play free: __SHARE_URL_SHORT__', 72, 588);
+    g.fillStyle = '#1D9BF0'; g.textAlign = 'right';
+    g.fillText('by __SHARE_HANDLE__', 1128, 588);
+    g.textAlign = 'left';
+    var dataUrl = c.toDataURL('image/png');
+    var fname = 'dario-claude-ban-' + Math.floor(game.score) + '.png';
     var a = document.createElement('a');
-    a.href = c.toDataURL('image/png');
-    a.download = 'dario-claude-ban-' + Math.floor(game.score) + '.png';
+    a.href = dataUrl;
+    a.download = fname;
     a.click();
-    game.lastShareCard = a.href;
+    game.lastShareCard = dataUrl;
+    sharePreviewImg.src = dataUrl;
+    shareDownloadLink.href = dataUrl;
+    shareDownloadLink.download = fname;
+    sharePreviewOverlay.classList.remove('hidden');
   }
 
   // ---------- Input ----------
@@ -747,23 +806,24 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   document.getElementById('reviveBtn').addEventListener('click', startRevive4000Likes);
   reviveContinueBtn.addEventListener('click', continueAfterRevive);
   document.getElementById('shareCardBtn').addEventListener('click', exportShareCard);
+  document.getElementById('closeSharePreviewBtn').addEventListener('click', function() { sharePreviewOverlay.classList.add('hidden'); });
 
   // ---------- Spawning ----------
-  // Obstacle catalogue: sprite key, visual size, collision box (relative to visual box)
+  // Obstacle catalogue: sprite key, visual size, draw height, collision box (relative to visual box)
   var OBSTACLES = {
-    BARRIER_429: { img: 'barrier429', w: 64, h: 55, aerial: false },
-    POPUP_996:   { img: 'popup996',   w: 46, h: 62, aerial: false },
-    GATE_WAIT:   { img: 'gate',       w: 70, h: 58, aerial: false },
-    TRAIN_BAN:   { img: 'train',      w: 54, h: 64, aerial: false },
-    BANNER_BEGOOD: { img: 'banner',   w: 112, h: 78, aerial: true },
-    DRONE_RISK:  { img: 'drone',      w: 80, h: 61, aerial: true },
-    SIGN_FINAL:  { img: 'signFinal',  w: 48, h: 60, aerial: false },
-    BAN_HAMMER:  { img: 'banHammer',  w: 46, h: 58, aerial: false }
+    BARRIER_429: { img: 'barrier429', w: 64, h: 55, drawH: 55, aerial: false },
+    POPUP_996:   { img: 'popup996',   w: 46, h: 62, drawH: 62, aerial: false },
+    GATE_WAIT:   { img: 'gate',       w: 70, h: 58, drawH: 58, aerial: false },
+    TRAIN_BAN:   { img: 'train',      w: 54, h: 64, drawH: 64, aerial: false },
+    BANNER_BEGOOD: { img: 'banner',   w: 112, h: 78, drawH: 78, aerial: true },
+    DRONE_RISK:  { img: 'drone',      w: 80, h: 61, drawH: 61, aerial: true },
+    SIGN_FINAL:  { img: 'signFinal',  w: 48, h: 68, drawH: 70, aerial: false },
+    BAN_HAMMER:  { img: 'banHammer',  w: 62, h: 50, drawH: 94, aerial: false }
   };
 
   function addObstacle(kind, x) {
     var d = OBSTACLES[kind];
-    var o = { kind: kind, x: x == null ? W + 40 : x, w: d.w, h: d.h, aerial: d.aerial };
+    var o = { kind: kind, x: x == null ? W + 40 : x, w: d.w, h: d.h, drawH: d.drawH || d.h, aerial: d.aerial };
     if (d.aerial) {
       // Low flyer: bottom at GROUND_Y - 42. Hits a standing Dario (58px hurtbox), clears a ducking one (30px).
       o.y = (GROUND_Y - 42) - d.h;
@@ -863,7 +923,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     }
 
     game.clouds.forEach(function(cl) { cl.x -= (cl.speed + game.speed * 0.08) * dt; if (cl.x + cl.w < -20) cl.x = W + 40; });
-    if (game.stage === 3) game.vipCruisers.forEach(function(v) { v.x -= v.speed * dt; if (v.x < -300) v.x = W + 120; });
+    if (game.stage === 3) game.vipCruisers.forEach(function(v) { v.x += v.speed * dt; if (v.x > W + 320) v.x = -340; });
 
     var p = game.player;
     p.animTime += dt * (game.speed / 280);
@@ -1016,15 +1076,16 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
 
   function drawObstacle(o) {
     var d = OBSTACLES[o.kind];
+    var dh = o.drawH || o.h;
     if (o.kind === 'BAN_HAMMER') {
       ctx.save();
       ctx.translate(o.x + o.w / 2, o.y + o.h);
       ctx.rotate(Math.sin(game.uptimeSec * 9) * 0.22);
-      drawImgBottom(d.img, 0, 0, o.h);
+      drawImgBottom(d.img, 0, 0, dh);
       ctx.restore();
       return;
     }
-    drawImgBottom(d.img, o.x + o.w / 2, o.y + o.h, o.h);
+    drawImgBottom(d.img, o.x + o.w / 2, o.y + o.h, dh);
   }
 
   var COLLECT_IMG = { CLAUDE_REPLY: 'spark', TOKEN: 'token', SCROLL: 'scroll', SHIELD: 'shield' };
@@ -1105,20 +1166,24 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     ctx.fillRect(-20, -20, W + 40, H + 40);
 
     if (dark) {
-      ctx.fillStyle = 'rgba(245, 242, 235, 0.75)';
+      ctx.fillStyle = 'rgba(245, 242, 235, 0.85)';
       ctx.font = 'bold 13px monospace';
       ctx.fillText('01:17 AM - BAN WAVE ACTIVE', W - 230, game.tickerTimer > 0 ? 110 : 86);
       ctx.fillStyle = 'rgba(255,255,255,0.28)';
       for (var i = 0; i < 16; i++) ctx.fillRect((i * 73 + 29) % W, 68 + (i * 37) % 140, 2, 2);
       ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
-      ctx.fillRect(0, 128, W, 32);
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
-      ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(W, 128); ctx.moveTo(0, 160); ctx.lineTo(W, 160); ctx.stroke();
+      ctx.fillRect(0, 126, W, 42);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.34)';
+      ctx.beginPath(); ctx.moveTo(0, 126); ctx.lineTo(W, 126); ctx.moveTo(0, 168); ctx.lineTo(W, 168); ctx.stroke();
       game.vipCruisers.forEach(function(v) {
-        drawImgBottom('vipCar', v.x + 28, 160, 30);
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(v.label, v.x + 64, 149);
+        drawImgBottom('vipCar', v.x + 44, 169, 44);
+        ctx.font = 'bold 11px sans-serif';
+        var tw = ctx.measureText(v.label).width;
+        ctx.fillStyle = 'rgba(20, 20, 19, 0.82)';
+        roundRect(v.x + 92, 136, tw + 14, 22, 6); ctx.fill();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#FCD34D';
+        ctx.fillText(v.label, v.x + 99, 151);
       });
     }
 
@@ -1149,9 +1214,12 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
 
     game.floatingTexts.forEach(function(ft) {
       ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-      ctx.fillStyle = ft.color;
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = dark ? 'rgba(20, 20, 19, 0.85)' : 'rgba(250, 246, 240, 0.92)';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, ft.x, ft.y);
     });
     ctx.globalAlpha = 1;

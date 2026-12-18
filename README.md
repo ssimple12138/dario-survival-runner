@@ -13,12 +13,30 @@ Each HTML file is self-contained. Download it and open it in a browser, or open 
 
 The background images in `assets/backgrounds/` are included as source material and are not used by the current builds.
 
+`ban-notice-maker.html` lets anyone write their own "This decision is final" notice and download it as a PNG.
+
+## Publishing
+
+The repository is private, so the games cannot be opened by other people yet. The simplest option is GitHub Pages:
+
+1. Make the repository public (Settings → General → Danger Zone → Change visibility).
+2. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`.
+3. The site appears at `https://ssimple12138.github.io/dario-survival-runner/` after a minute or two.
+
+That address is what the score cards, the Ban Notice Maker credit line and the link preview in `index.html` point to. If you host the games anywhere else, change `url` in `src/share.json` and run `node tools/build.mjs`. The X handle on the score cards is set in the same file.
+
+`index.html` includes Open Graph and Twitter card tags with `og-image.png`, so a link posted on X shows a large preview image. `.nojekyll` makes GitHub Pages serve the files as they are.
+
+## Remix kit
+
+The art and audio are licensed under CC BY 4.0, see [`remix-kit/LICENSE.md`](remix-kit/LICENSE.md). `node tools/make-remix-kit.mjs` packs the sprites, portraits, obstacles, items, backgrounds, sounds, ready-made ban screens and the Ban Notice Maker into `dist/dario-survival-remix-kit.zip`, which is meant to be attached to a GitHub release. The ban screen images in `remix-kit/ban-screens/` are exports of the Ban Notice Maker's four templates.
+
 ## Editing a game
 
 Edit the template in `src/`, not the HTML file in the repository root. Templates reference images and sounds as `asset:assets/...` paths, and the build inlines them as base64 data URIs:
 
 ```sh
-node tools/build.mjs          # rebuild all three games
+node tools/build.mjs          # rebuild the games, index.html and the Ban Notice Maker
 node tools/build.mjs --check  # fail if a built file is out of date
 ```
 
@@ -35,3 +53,9 @@ Two asset folders exist only to keep the inlined files small:
 - **Temple Run**: stumble, banned and VPN hoverboard poses, a BAN HAMMER sprite for the demon, the FINAL sign as a barrier, a gold VIP car on the stage 3 lane, and portraits on the ban and revive screens.
 - **Subway Surfers**: the Trust & Safety Inspector sprite with a tackle on capture, stumble, banned, hoverboard and jetpack poses, proper icons for the magnet, BIG-V pass, jetpack and hoverboard pickups, the FINAL sign as a lane blocker, and portraits on the ban card and stumble warning.
 - **All three**: looping chiptune BGM, a like-counter tick during the 4,000-like appeal, and a news alert with each stage ticker.
+
+After the 4,000-like appeal, the unban reply and the run's score stay on screen until the player clicks "Back to work" or presses Space, so there is time to take a screenshot. Every new run and every resume starts with a 3-2-1 countdown.
+
+## Promo trailer
+
+`promo/trailer.html` is a 60-second, 1920&times;1080 trailer drawn from the game's sprites. `node promo/render.mjs` renders it with headless Chrome and ffmpeg to `promo/out/dario-survival-runner-trailer.mp4` (H.264 + AAC, ready for X); `--stills 3,25` writes single frames for checking the layout.

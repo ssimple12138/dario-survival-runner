@@ -5696,7 +5696,14 @@ void main() {
       }),
       (e.fillStyle = "#e2e8f0"),
       (e.font = "700 24px sans-serif"),
-      e.fillText('"Be good to our users." - Please repost and help the CEO reach 4,000 likes for a manual unban', 64, 608),
+      e.fillText('"Be good to our users." Repost to help the CEO reach 4,000 likes', 64, 588),
+      (e.font = "800 26px sans-serif"),
+      (e.fillStyle = "#67e8f9"),
+      e.fillText("Play free: __SHARE_URL_SHORT__", 64, 630),
+      (e.fillStyle = "#93c5fd"),
+      (e.textAlign = "right"),
+      e.fillText("by __SHARE_HANDLE__", t - 64, 630),
+      (e.textAlign = "left"),
       Te.sharePreview.classList.add("show"));
   }
   window.addEventListener("keydown", (i) => {
