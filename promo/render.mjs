@@ -37,6 +37,9 @@ const frame = async (t, format) => { await evaluate(`renderAt(${t})`); return Bu
 
 await send("Page.enable"); await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+const share = JSON.parse(readFileSync(join(here, "..", "src", "share.json"), "utf8"));
+const shareShort = { handle: share.handle, url: share.url.replace(/^https?:\/\//, "").replace(/\/$/, "") };
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.SHARE = ${JSON.stringify(shareShort)};` });
 await send("Page.navigate", { url: pathToFileURL(join(here, "trailer.html")).href });
 await sleep(1500);
 await evaluate("window.ready");
@@ -61,18 +64,25 @@ if (stills) {
   for (let i = 0; i < mix.length; i += 1) wav.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Math.tanh(mix[i] * 1.1))) * 32767), 44 + i * 2);
   const audioPath = join(profile, "soundtrack.wav"); writeFileSync(audioPath, wav);
 
-  const target = join(out, "dario-survival-runner-trailer.mp4");
+  const outArg = process.argv.indexOf("--out");
+  const target = join(out, outArg > 0 ? process.argv[outArg + 1] : "dario-survival-runner-trailer.mp4");
   const ff = spawn(FFMPEG, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-i", audioPath,
     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", String(FPS),
     "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", target], { stdio: ["pipe", "inherit", "inherit"] });
+  // If ffmpeg dies early (for example because a video player has the output file open on Windows),
+  // its stdin never drains again; stop instead of waiting forever.
+  let ffExit = null;
+  const closed = new Promise((r) => ff.on("close", (c) => { ffExit = c; r(c); }));
+  ff.stdin.on("error", () => {});
   const total = Math.round(duration * FPS);
   for (let f = 0; f < total; f += 1) {
+    if (ffExit !== null) throw new Error(`ffmpeg exited with ${ffExit} at frame ${f}; is ${target} open in another program?`);
     const jpg = await frame(f / FPS, "jpeg");
-    if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
+    if (!ff.stdin.write(jpg)) await Promise.race([new Promise((r) => ff.stdin.once("drain", r)), closed]);
     if (f % 150 === 0) console.log(`frame ${f}/${total}`);
   }
   ff.stdin.end();
-  const code = await new Promise((r) => ff.on("close", r));
+  const code = await closed;
   if (code !== 0) throw new Error(`ffmpeg exited with ${code}`);
   console.log(`wrote ${target}`);
   spawnSync(FFMPEG.replace(/ffmpeg(\.exe)?$/, "ffprobe$1"), ["-v", "error", "-show_entries", "format=duration,size:stream=codec_name,width,height,r_frame_rate", "-of", "compact", target], { stdio: "inherit" });

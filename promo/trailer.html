@@ -13,7 +13,8 @@
 <script>
 // Every frame is a pure function of time: renderAt(t) draws the trailer at t seconds.
 // promo/render.mjs steps through it frame by frame and mixes AUDIO_CUES into the soundtrack.
-const W = 1920, H = 1080, DURATION = 56.5;
+const W = 1920, H = 1080, DURATION = 60;
+const SHARE = window.SHARE ?? { handle: "@Zyw00_12138", url: "ssimple12138.github.io/dario-survival-runner" };
 const c = document.getElementById("c"), g = c.getContext("2d");
 const A = "../assets/";
 const SRC = {
@@ -306,12 +307,12 @@ function sceneAppeal(t, lt) {
   txt("Dario", 515, 215, 44, "#E7E9EA", { align: "left", weight: 800, shadow: 0 });
   txt("@dario · 1:19 AM", 515, 262, 32, "#71767B", { align: "left", weight: 500, shadow: 0 });
   ["My Claude account got banned at 1:17 AM.", "“This decision is final.”", "I literally just wanted to write code…"].forEach((l, i) => txt(l, 380, 360 + i * 58, 44, "#E7E9EA", { align: "left", weight: 500, shadow: 0 }));
-  const lp = ease(prog(t, 41.8, 44.3)); const likes = Math.floor(lp * 4000);
+  const lp = ease(prog(t, 41.8, 45.0)); const likes = Math.floor(lp * 4000);
   txt("♥", 395, 590, 80, "#F91880", { shadow: 0 });
   txt(likes.toLocaleString("en-US"), 450, 590, 96, "#F91880", { align: "left", weight: 900, shadow: 0, font: SANS });
   txt("/ 4,000 likes to get unbanned", 800, 585, 36, "#71767B", { align: "left", weight: 600, shadow: 0 });
   rrect(380, 615, 1160, 14, 7, "#2F3336"); rrect(380, 615, 1160 * lp, 14, 7, "#F91880");
-  const rp = ease(prog(t, 44.6, 45.0));
+  const rp = ease(prog(t, 45.3, 45.7));
   if (rp > 0) {
     g.save(); g.globalAlpha = rp; g.translate(0, (1 - rp) * 30);
     rrect(380, 650, 1160, 135, 18, "#0d1117", "#1D9BF0", 3);
@@ -320,7 +321,28 @@ function sceneAppeal(t, lt) {
     txt("“We've unbanned your account. Really sorry for the trouble here.”", 525, 752, 33, "#E7E9EA", { align: "left", weight: 500, shadow: 0 });
     g.restore();
   }
-  caption(t, 45.3, "The official appeal process:", "go viral on X.");
+  if (t < 47.6) caption(t, 46.0, "The official appeal process:", "go viral on X.");
+  const sp = ease(prog(t, 47.6, 48.1));
+  if (sp > 0) {
+    g.fillStyle = `rgba(0,0,0,${0.6 * sp})`; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(0, (1 - sp) * 700); g.rotate(-0.015 * sp);
+    const x = 360, y = 170, w = 1200, h = 630;
+    rrect(x, y, w, h, 18, "#141413", "rgba(217,119,87,.6)", 5);
+    txt("Claude - Account Hold Notice", x + 70, y + 92, 40, "#F5F2EB", { font: SERIF, weight: 700, align: "left", shadow: 0 });
+    circleImg("pShocked", x + w - 140, y + 140, 86, "#D97757");
+    txt("Your account is on hold.", x + 70, y + 190, 60, "#D97757", { font: SERIF, weight: 700, align: "left", shadow: 0 });
+    txt("Dec 17, 2026, 1:17 AM · Unusual activity detected while Dario tried to use Claude.", x + 70, y + 240, 26, "#C7C2B8", { weight: 500, align: "left", shadow: 0 });
+    [["SCORE", "1,317"], ["UPTIME", "38.4s"], ["PROMPTS", "42"], ["STAGE", "Stage 3"]].forEach(([k, v], i) => {
+      const bx = x + 70 + i * 270;
+      rrect(bx, y + 290, 246, 150, 6, "rgba(255,255,255,.06)", "rgba(255,255,255,.14)", 2);
+      txt(v, bx + 22, y + 370, 50, "#D97757", { font: MONO, weight: 700, align: "left", shadow: 0 });
+      txt(k, bx + 22, y + 414, 20, "#A8A29E", { weight: 800, align: "left", shadow: 0 });
+    });
+    txt("Play free: " + SHARE.url, x + 70, y + 510, 32, "#D97757", { weight: 800, align: "left", shadow: 0 });
+    txt("by " + SHARE.handle, x + 70, y + 568, 32, "#1D9BF0", { weight: 800, align: "left", shadow: 0 });
+    g.restore();
+    caption(t, 48.3, "Screenshot your score card", "and tag " + SHARE.handle);
+  }
 }
 function sceneAlt(t, lt) {
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#1a1030"); gr.addColorStop(1, "#05040a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -353,13 +375,14 @@ function sceneEnd(t, lt) {
   g.restore();
   txt("3 free browser games · no install · no account needed (ironically)", W / 2, 730, 44, "#F7E6DA", { weight: 700, a: ease(prog(lt, 1.3, 1.7)) });
   if (lt > 1.9) pill("PLAY FREE · LINK IN THE REPLIES ↓", W / 2, 850, 46, "#1D9BF0", "#FFFFFF");
+  txt("by " + SHARE.handle, W / 2, 955, 44, "#FFFFFF", { weight: 800, a: ease(prog(lt, 2.1, 2.5)) });
   txt("Parody. Not affiliated with or endorsed by Anthropic.", W / 2, 1035, 30, "#B8B0A6", { weight: 600, a: ease(prog(lt, 1.5, 2)) });
 }
 const SCENES = [
   [0, 4.5, sceneHoldNotice], [4.5, 8.5, sceneTitle], [8.5, 16.5, sceneObstacles], [16.5, 20.5, sceneBreaking], [20.5, 27, sceneChase],
-  [27, 34, scenePowerups], [34, 37.5, sceneIso], [37.5, 41, sceneBan], [41, 47.5, sceneAppeal], [47.5, 50.5, sceneAlt], [50.5, DURATION, sceneEnd],
+  [27, 34, scenePowerups], [34, 37.5, sceneIso], [37.5, 41, sceneBan], [41, 51, sceneAppeal], [51, 54, sceneAlt], [54, DURATION, sceneEnd],
 ];
-const CUTS = [4.5, 8.5, 20.5, 27, 34, 37.5, 41, 47.5, 50.5];
+const CUTS = [4.5, 8.5, 20.5, 27, 34, 37.5, 41, 51, 54];
 window.renderAt = (t) => {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
   const [start, , draw] = SCENES.find(([a, b]) => t >= a && t < b) ?? SCENES[SCENES.length - 1];
@@ -375,8 +398,8 @@ cues.push([16.6, "newsAlert", 0.75], [16.85, "stageUp", 0.7], [18.4, "newsAlert"
 CARDS.forEach((cd) => cues.push([cd.at, "shield", 0.6])); cues.push([32.0, "callClaude", 0.6]);
 ISO.forEach((it) => cues.push([it.at, "collect", 0.7])); cues.push([36.2, "stageUp", 0.85]);
 cues.push([38.3, "hit", 1], [38.45, "ban", 1]);
-cues.push([41.1, "newsAlert", 0.5]); for (let x = 41.8; x < 44.3; x += 0.17) cues.push([+x.toFixed(2), "likeTick", 0.5]);
-cues.push([44.6, "win", 0.85], [47.8, "callClaude", 0.6], [48.9, "lane", 0.6], [49.35, "lane", 0.6], [49.8, "lane", 0.6], [51.3, "win", 0.6]);
+cues.push([41.1, "newsAlert", 0.5]); for (let x = 41.8; x < 45.0; x += 0.2) cues.push([+x.toFixed(2), "likeTick", 0.5]);
+cues.push([45.3, "win", 0.85], [47.6, "shield", 0.7], [51.3, "callClaude", 0.6], [52.4, "lane", 0.6], [52.85, "lane", 0.6], [53.3, "lane", 0.6], [54.8, "win", 0.6]);
 window.AUDIO_CUES = cues.sort((a, b) => a[0] - b[0]);
 window.DURATION = DURATION;
 window.ready.then(() => renderAt(Number(new URLSearchParams(location.search).get("t") || 0)));
