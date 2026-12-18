@@ -42,9 +42,9 @@ node tools/build.mjs --check  # fail if a built file is out of date
 
 The build fails if a referenced asset is missing, so an image that exists only on one machine shows up as an error instead of a silently missing sprite. It needs Node.js 18 or later and has no dependencies.
 
-Two asset folders exist only to keep the inlined files small:
+`assets/dino/` keeps the inlined dino build small:
 
-- `assets/dino/` holds the 190 px sprite copies the dino build has always used.
+- It holds the 190 px sprite copies the dino build has always used.
 - The newer sprites and the BGM are already size-optimized, so the builds inline them directly.
 
 ## Where the newer assets appear
@@ -58,4 +58,4 @@ After the 4,000-like appeal, the unban reply and the run's score stay on screen 
 
 ## Promo trailer
 
-`promo/trailer.html` is a 60-second, 1920&times;1080 trailer drawn from the game's sprites. `node promo/render.mjs` renders it with headless Chrome and ffmpeg to `promo/out/dario-survival-runner-trailer.mp4` (H.264 + AAC, ready for X); `--stills 3,25` writes single frames for checking the layout.
+`promo/trailer.html` is a 60-second, 1920&times;1080 trailer drawn from the game's sprites. `node promo/render.mjs` renders it with headless Chrome and ffmpeg to `promo/out/dario-survival-runner-trailer.mp4` (H.264 + AAC, ready for X); `--cut short --out banthropic-first-post-25s.mp4` renders the 25-second cut for the first post, and `--stills 3,25` writes single frames for checking the layout.

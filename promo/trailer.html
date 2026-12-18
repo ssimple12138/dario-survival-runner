@@ -19,7 +19,7 @@ const c = document.getElementById("c"), g = c.getContext("2d");
 const A = "../assets/";
 const SRC = {
   sideRun1: "sprites/dario-side-run-1.png", sideRun2: "sprites/dario-side-run-2.png", sideRun3: "sprites/dario-side-run-3.png",
-  sideJump: "sprites/dario-side-jump.png", sideDuck: "sprites/dario-side-duck.png", sideAppeal: "sprites/dario-side-appeal.png",
+  sideJump: "sprites/dario-side-jump.png", sideHit: "sprites/dario-side-hit.png", sideDuck: "sprites/dario-side-duck.png", sideAppeal: "sprites/dario-side-appeal.png",
   backRun1: "sprites/dario-back-run-1.png", backRun2: "sprites/dario-back-run-2.png", backStumble: "sprites/dario-back-stumble.png",
   backBanned: "sprites/dario-back-banned.png", backHover: "sprites/dario-back-hoverboard.png", backJet: "sprites/dario-back-jetpack.png",
   inspRun1: "sprites/inspector-run-1.png", inspRun2: "sprites/inspector-run-2.png", inspTackle: "sprites/inspector-tackle.png",
@@ -383,7 +383,7 @@ const SCENES = [
   [27, 34, scenePowerups], [34, 37.5, sceneIso], [37.5, 41, sceneBan], [41, 51, sceneAppeal], [51, 54, sceneAlt], [54, DURATION, sceneEnd],
 ];
 const CUTS = [4.5, 8.5, 20.5, 27, 34, 37.5, 41, 51, 54];
-window.renderAt = (t) => {
+const renderLong = (t) => {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
   const [start, , draw] = SCENES.find(([a, b]) => t >= a && t < b) ?? SCENES[SCENES.length - 1];
   g.save(); draw(t, t - start, start); g.restore();
@@ -400,8 +400,67 @@ ISO.forEach((it) => cues.push([it.at, "collect", 0.7])); cues.push([36.2, "stage
 cues.push([38.3, "hit", 1], [38.45, "ban", 1]);
 cues.push([41.1, "newsAlert", 0.5]); for (let x = 41.8; x < 45.0; x += 0.2) cues.push([+x.toFixed(2), "likeTick", 0.5]);
 cues.push([45.3, "win", 0.85], [47.6, "shield", 0.7], [51.3, "callClaude", 0.6], [52.4, "lane", 0.6], [52.85, "lane", 0.6], [53.3, "lane", 0.6], [54.8, "win", 0.6]);
-window.AUDIO_CUES = cues.sort((a, b) => a[0] - b[0]);
-window.DURATION = DURATION;
+const LONG_CUES = cues.sort((a, b) => a[0] - b[0]);
+
+// ---------- 25-second cut: excerpts of the long timeline plus one extra gag ----------
+function sceneBeGoodKill(u) {
+  const hitAt = 1.0;
+  const zp = ease(prog(u, hitAt, hitAt + 0.5)), zoom = 1 + 0.35 * zp;
+  g.save(); g.translate(DX + 380 * zp, GROUND - 150 - 40 * zp); g.scale(zoom, zoom); g.translate(-DX, -(GROUND - 150));
+  g.save(); shake(u, hitAt, 0.55, 28);
+  cover("bgWaste", 1, 40 - u * 30, 1.1); g.fillStyle = "rgba(8,10,20,.25)"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(125,215,255,.35)";
+  const off = (Math.min(u, hitAt) * SPEED + Math.max(0, u - hitAt) * 120) % 120;
+  for (let x = -off; x < W; x += 120) g.fillRect(x, GROUND + 18, 60, 6);
+  if (u < hitAt) pill("STAGE 2 · LIGHT WORKAROUND", 60, 90, 34, "rgba(14,11,10,.8)", "#F29C7C", { align: "left", border: "rgba(217,119,87,.9)" });
+  const bx = u < hitAt ? DX + 70 + (hitAt - u) * SPEED : DX + 70 - (u - hitAt) * 40;
+  spr("banner", bx, GROUND - 190, 220, { rot: u > hitAt ? Math.sin(u * 22) * 0.07 : 0 });
+  if (u < hitAt) spr(["sideRun1", "sideRun2", "sideRun3", "sideRun2"][Math.floor(u * 10) % 4], DX, GROUND + 10, 320);
+  else { const k = ease(prog(u, hitAt, hitAt + 0.4)); spr("sideHit", DX - k * 110, GROUND + 10, 330, { rot: -k * 0.55, pivot: 0.04 }); }
+  const burst = prog(u, hitAt, hitAt + 0.35);
+  if (burst > 0 && burst < 1) spr("spark", DX + 40, GROUND - 230, 260 * (0.6 + burst), { a: 1 - burst, rot: u * 6 });
+  g.restore();
+  g.restore();
+  const fl = prog(u, hitAt, hitAt + 0.3); if (fl > 0 && fl < 1) { g.fillStyle = `rgba(255,60,60,${(1 - fl) * 0.55})`; g.fillRect(0, 0, W, H); }
+  const pr = pop(prog(u, hitAt + 0.2, hitAt + 0.55)); if (pr > 0) circleImg("pShocked", 1600, 610, 190 * pr, "#FF3850");
+  const cp = pop(prog(u, hitAt + 0.12, hitAt + 0.45));
+  if (cp > 0) {
+    g.save(); g.globalAlpha = Math.min(1, cp);
+    rrect(W / 2 - 820, 120, 1640, 230, 26, "rgba(14,11,10,.88)", "rgba(255,111,143,.95)", 5);
+    g.translate(W / 2, 0);
+    txt("I just got killed by", 0, 205, 62, "#FFFFFF", { weight: 800 });
+    g.save(); g.translate(0, 305); g.scale(cp, cp); txt("“Be good to our users.”", 0, 0, 92, "#FFBF69", { weight: 900, stroke: 8, strokeColor: "#2a0c08" }); g.restore();
+    g.restore();
+  }
+}
+const SHORT = [[1.1, 2.6], [4.7, 1.6], ["kill", 2.8], [9.0, 1.3], [12.7, 1.3], [18.4, 2.0], [23.7, 2.2], [32.0, 2.0], [37.6, 2.4], [42.8, 3.6], [55.0, 3.2]];
+let acc = 0;
+const SEG = SHORT.map(([src, dur]) => { const seg = { src, dur, start: acc }; acc += dur; return seg; });
+const SHORT_DURATION = acc;
+const SHORT_CUES = [];
+for (const seg of SEG) {
+  if (seg.src === "kill") SHORT_CUES.push([seg.start + 0.05, "lane", 0.5], [seg.start + 1.0, "hit", 1], [seg.start + 1.12, "ban", 0.85]);
+  else for (const [t, name, vol] of LONG_CUES) if (t >= seg.src && t < seg.src + seg.dur) SHORT_CUES.push([+(seg.start + t - seg.src).toFixed(3), name, vol]);
+}
+function watermark() { rrect(W - 600, H - 66, 580, 50, 25, "rgba(0,0,0,.6)"); txt("UNOFFICIAL PARODY · " + SHARE.handle, W - 310, H - 31, 26, "#F7E6DA", { weight: 800, shadow: 0 }); }
+const renderShort = (t) => {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+  const seg = SEG.find((x) => t < x.start + x.dur) ?? SEG[SEG.length - 1];
+  const u = t - seg.start;
+  g.save();
+  if (seg.src === "kill") sceneBeGoodKill(u);
+  else { const lt = seg.src + u; const [start, , draw] = SCENES.find(([a, b]) => lt >= a && lt < b) ?? SCENES[SCENES.length - 1]; draw(lt, lt - start, start); }
+  g.restore();
+  if (seg.src === 42.8) txt("Likes are simulated · fictional in-game dialogue, not an official notice", 40, H - 30, 26, "#B8B0A6", { weight: 700, shadow: 0, align: "left" });
+  if (seg.src !== 55.0) watermark();
+  let dip = 0; for (const x of SEG) if (x.start > 0) dip = Math.max(dip, 1 - Math.abs(t - x.start) / 0.09);
+  dip = Math.max(dip, prog(t, SHORT_DURATION - 0.5, SHORT_DURATION));
+  if (dip > 0) { g.fillStyle = `rgba(0,0,0,${dip})`; g.fillRect(0, 0, W, H); }
+};
+const SHORT_CUT = new URLSearchParams(location.search).get("cut") === "short";
+window.renderAt = SHORT_CUT ? renderShort : renderLong;
+window.AUDIO_CUES = SHORT_CUT ? SHORT_CUES : LONG_CUES;
+window.DURATION = SHORT_CUT ? SHORT_DURATION : DURATION;
 window.ready.then(() => renderAt(Number(new URLSearchParams(location.search).get("t") || 0)));
 </script>
 </body>

@@ -712,6 +712,9 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     g.fillText(game.revivedThisRun ? "We've made a final decision." : 'Your account is on hold.', 72, 205);
     g.fillStyle = '#C7C2B8'; g.font = '24px sans-serif';
     g.fillText('Dec 17, 2026, 1:17 AM - Unusual activity detected while Dario tried to use Claude.', 72, 252);
+    g.fillStyle = '#A8A29E'; g.font = 'bold 18px sans-serif'; g.textAlign = 'right';
+    g.fillText('UNOFFICIAL PARODY', 1128, 276);
+    g.textAlign = 'left';
     var stats = [
       ['SCORE', String(Math.floor(game.score))],
       ['UPTIME', game.uptimeSec.toFixed(1) + 's'],

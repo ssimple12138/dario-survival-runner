@@ -1,5 +1,6 @@
 // Renders promo/trailer.html into an MP4 for X (1920x1080, 30 fps, H.264 + AAC).
 // Usage: node promo/render.mjs                 full render -> promo/out/dario-survival-runner-trailer.mp4
+//        node promo/render.mjs --cut short --out trailer-25s.mp4   the 25-second cut
 //        node promo/render.mjs --stills 3,12   PNG stills at the given seconds -> promo/out/stills/
 // Needs Google Chrome and ffmpeg (with libx264) on PATH or at the default install locations.
 import { spawn, spawnSync } from "node:child_process";
@@ -40,7 +41,8 @@ await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, de
 const share = JSON.parse(readFileSync(join(here, "..", "src", "share.json"), "utf8"));
 const shareShort = { handle: share.handle, url: share.url.replace(/^https?:\/\//, "").replace(/\/$/, "") };
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.SHARE = ${JSON.stringify(shareShort)};` });
-await send("Page.navigate", { url: pathToFileURL(join(here, "trailer.html")).href });
+const cutArg = process.argv.indexOf("--cut");
+await send("Page.navigate", { url: pathToFileURL(join(here, "trailer.html")).href + (cutArg > 0 ? `?cut=${process.argv[cutArg + 1]}` : "") });
 await sleep(1500);
 await evaluate("window.ready");
 const duration = await evaluate("window.DURATION");
