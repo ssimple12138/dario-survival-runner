@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dario × Anthropic 素材库预览</title>
+  <style>
+    :root {
+      --bg: #0c101d;
+      --panel: #141b2d;
+      --border: #26324d;
+      --text: #eef2ff;
+      --muted: #93a3c7;
+      --accent: #d97757;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .sub { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    h2 {
+      margin: 28px 0 12px;
+      font-size: 16px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+    .grid.wide {
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .thumb {
+      width: 100%;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, #161e31 25%, transparent 25%),
+        linear-gradient(-45deg, #161e31 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #161e31 75%),
+        linear-gradient(-45deg, transparent 75%, #161e31 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #101626;
+      overflow: hidden;
+    }
+    .thumb.bg { height: 185px; }
+    .thumb img {
+      max-width: 92%;
+      max-height: 92%;
+      image-rendering: pixelated;
+    }
+    .thumb.bg img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+    }
+    .label { font-size: 13px; font-weight: 600; text-align: center; }
+    .path { font-size: 11px; color: var(--muted); word-break: break-all; text-align: center; }
+    .anim-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .anim-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .anim-box img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .sfx-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      background: #1a243d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Dario × Anthropic 主题像素街机素材库</h1>
+  <div class="sub">透明背景 PNG 精灵图 · 三张场景背景 · 10 组 8-bit 音效 · manifest.json 索引</div>
+
+  <h2>实时动画预览</h2>
+  <div class="anim-row">
+    <div class="anim-box">
+      <img id="animSide" src="sprites/dario-side-run-1.png" alt="Dario side run" />
+      <div>
+        <div class="label">Dario 横版奔跑（提示词荒原）</div>
+        <div class="path">3 帧循环 · 192×192 规格</div>
+      </div>
+    </div>
+    <div class="anim-box">
+      <img id="animBack" src="sprites/dario-back-run-1.png" alt="Dario back run" />
+      <div>
+        <div class="label">Dario 背后视角（神庙 / 地铁）</div>
+        <div class="path">左右交替步态 · Anthropic 星芒连帽衫</div>
+      </div>
+    </div>
+    <div class="anim-box">
+      <img src="sprites/dario-portrait.png" alt="Dario portrait" />
+      <div>
+        <div class="label">Dario CEO 996 头像立绘</div>
+        <div class="path">512×512 · sprites/dario-portrait.png</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>角色动作帧（Dario Sprites）</h2>
+  <div class="grid" id="spritesGrid"></div>
+
+  <h2>Claude & Anthropic 拾取物</h2>
+  <div class="grid" id="itemsGrid"></div>
+
+  <h2>996 与风控障碍物</h2>
+  <div class="grid" id="obstaclesGrid"></div>
+
+  <h2>三款游戏场景背景（1280×720）</h2>
+  <div class="grid wide" id="bgGrid"></div>
+
+  <h2>8-bit 街机音效测试</h2>
+  <div class="sfx-row" id="sfxRow"></div>
+
+  <script>
+    const sprites = [
+      ["奔跑帧 1", "sprites/dario-side-run-1.png"],
+      ["奔跑帧 2", "sprites/dario-side-run-2.png"],
+      ["奔跑帧 3", "sprites/dario-side-run-3.png"],
+      ["跳跃（泼咖啡）", "sprites/dario-side-jump.png"],
+      ["下蹲（笔记本挡头）", "sprites/dario-side-duck.png"],
+      ["风控受击", "sprites/dario-side-hit.png"],
+      ["背后奔跑 1", "sprites/dario-back-run-1.png"],
+      ["背后奔跑 2", "sprites/dario-back-run-2.png"],
+      ["背后跳跃", "sprites/dario-back-jump.png"],
+      ["背后滑铲/下蹲", "sprites/dario-back-slide.png"]
+    ];
+    const items = [
+      ["Claude 星芒回复", "sprites/claude-spark.png"],
+      ["Context Token 胶囊", "sprites/token-capsule.png"],
+      ["Prompt / 宪法卷轴", "sprites/context-scroll.png"],
+      ["事故护盾", "sprites/safety-shield.png"]
+    ];
+    const obstacles = [
+      ["Rate Limit 429 路障", "obstacles/barrier-429.png"],
+      ["BE GOOD 安全横幅无人机", "obstacles/banner-begood.png"],
+      ["996 弹窗告警堆", "obstacles/popup-996.png"],
+      ["WAIT 审批闸机", "obstacles/gate-approval.png"],
+      ["BAN 封禁列车", "obstacles/train-ban.png"],
+      ["高危账号巡检无人机", "obstacles/drone-risk.png"]
+    ];
+    const bgs = [
+      ["提示词荒原（02:47 大厂夜空）", "backgrounds/bg-wasteland.png"],
+      ["截止日期神庙（审批长廊）", "backgrounds/bg-temple.png"],
+      ["上下文地铁（数据地下线）", "backgrounds/bg-subway.png"]
+    ];
+    const sfx = [
+      ["跳跃 jump", "audio/jump.wav"],
+      ["下蹲 duck", "audio/duck.wav"],
+      ["换道 lane", "audio/lane.wav"],
+      ["拾取 collect", "audio/collect.wav"],
+      ["请求 Claude", "audio/call-claude.wav"],
+      ["护盾 shield", "audio/shield.wav"],
+      ["受击 hit", "audio/hit.wav"],
+      ["阶段升级 stage-up", "audio/stage-up.wav"],
+      ["交付胜利 win", "audio/win.wav"],
+      ["账号封禁 ban", "audio/ban.wav"]
+    ];
+
+    function mount(targetId, list, isBg = false) {
+      const root = document.getElementById(targetId);
+      for (const [label, src] of list) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<div class="thumb ${isBg ? "bg" : ""}"><img src="${src}" alt="${label}"></div><div class="label">${label}</div><div class="path">assets/${src}</div>`;
+        root.appendChild(card);
+      }
+    }
+    mount("spritesGrid", sprites);
+    mount("itemsGrid", items);
+    mount("obstaclesGrid", obstacles);
+    mount("bgGrid", bgs, true);
+
+    const sfxRoot = document.getElementById("sfxRow");
+    for (const [label, src] of sfx) {
+      const btn = document.createElement("button");
+      btn.textContent = "▶ " + label;
+      btn.onclick = () => { const a = new Audio(src); a.play(); };
+      sfxRoot.appendChild(btn);
+    }
+
+    const sideFrames = ["sprites/dario-side-run-1.png", "sprites/dario-side-run-2.png", "sprites/dario-side-run-3.png", "sprites/dario-side-run-2.png"];
+    const backFrames = ["sprites/dario-back-run-1.png", "sprites/dario-back-run-2.png"];
+    let tick = 0;
+    setInterval(() => {
+      tick++;
+      document.getElementById("animSide").src = sideFrames[tick % sideFrames.length];
+      document.getElementById("animBack").src = backFrames[tick % backFrames.length];
+    }, 130);
+  </script>
+</body>
+</html>
