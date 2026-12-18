@@ -2,6 +2,7 @@
 // Usage: node promo/render.mjs                 full render -> promo/out/dario-survival-runner-trailer.mp4
 //        node promo/render.mjs --cut short --out trailer-25s.mp4   the 25-second cut
 //        node promo/render.mjs --stills 3,12   PNG stills at the given seconds -> promo/out/stills/
+//        node promo/render.mjs --page poster.html --size 1600x900 --stills 0   the 3,999 vs 4,000 poster
 // Needs Google Chrome and ffmpeg (with libx264) on PATH or at the default install locations.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,6 +18,9 @@ const CHROME = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/Appli
 const FFMPEG = process.env.FFMPEG || "ffmpeg";
 const stillsArg = process.argv.indexOf("--stills");
 const stills = stillsArg > 0 ? process.argv[stillsArg + 1].split(",").map(Number) : null;
+const pageArg = process.argv.indexOf("--page"), sizeArg = process.argv.indexOf("--size");
+const PAGE = pageArg > 0 ? process.argv[pageArg + 1] : "trailer.html";
+const [VW, VH] = sizeArg > 0 ? process.argv[sizeArg + 1].split("x").map(Number) : [1920, 1080];
 
 const profile = mkdtempSync(join(tmpdir(), "dario-trailer-"));
 const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=9341", `--user-data-dir=${profile}`, "--hide-scrollbars", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
@@ -34,15 +38,15 @@ ws.addEventListener("message", (e) => {
 });
 const send = (method, params = {}) => new Promise((resolve) => { id += 1; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params })); });
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
-const frame = async (t, format) => { await evaluate(`renderAt(${t})`); return Buffer.from((await send("Page.captureScreenshot", { format, quality: 92, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1 } })).result.data, "base64"); };
+const frame = async (t, format) => { await evaluate(`renderAt(${t})`); return Buffer.from((await send("Page.captureScreenshot", { format, quality: 92, clip: { x: 0, y: 0, width: VW, height: VH, scale: 1 } })).result.data, "base64"); };
 
 await send("Page.enable"); await send("Runtime.enable");
-await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+await send("Emulation.setDeviceMetricsOverride", { width: VW, height: VH, deviceScaleFactor: 1, mobile: false });
 const share = JSON.parse(readFileSync(join(here, "..", "src", "share.json"), "utf8"));
 const shareShort = { handle: share.handle, url: share.url.replace(/^https?:\/\//, "").replace(/\/$/, "") };
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.SHARE = ${JSON.stringify(shareShort)};` });
 const cutArg = process.argv.indexOf("--cut");
-await send("Page.navigate", { url: pathToFileURL(join(here, "trailer.html")).href + (cutArg > 0 ? `?cut=${process.argv[cutArg + 1]}` : "") });
+await send("Page.navigate", { url: pathToFileURL(join(here, PAGE)).href + (cutArg > 0 ? `?cut=${process.argv[cutArg + 1]}` : "") });
 await sleep(1500);
 await evaluate("window.ready");
 const duration = await evaluate("window.DURATION");

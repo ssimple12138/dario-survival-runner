@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Banthropic - 3,999 vs 4,000</title>
+<style>html, body { margin: 0; background: #000; overflow: hidden; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c" width="1600" height="900"></canvas>
+<script>
+// The 3,999 vs 4,000 poster for X: despair on the left, one more like, release on the right.
+// Rendered by: node promo/render.mjs --page poster.html --size 1600x900 --stills 0
+const W = 1600, H = 900, MID = 800, TOP = 92, STRIP = 752;
+const c = document.getElementById("c"), g = c.getContext("2d");
+const SHARE = window.SHARE ?? { handle: "@Zyw00_12138", url: "banthropic.vercel.app" };
+const SRC = {
+  shocked: "../assets/sprites/dario-portrait-shocked.png", relieved: "../assets/sprites/dario-portrait-relieved.png",
+  hammer: "../assets/obstacles/ban-hammer-icon.png", banned: "../assets/sprites/dario-back-banned.png",
+};
+const IM = {};
+window.ready = Promise.all(Object.entries(SRC).map(([k, s]) => new Promise((r) => { const i = new Image(); i.onload = () => { IM[k] = i; r(); }; i.onerror = r; i.src = s; }))).then(() => document.fonts.ready);
+const SANS = '"Segoe UI", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', MONO = 'Consolas, "Courier New", monospace';
+let seed = 1117; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+
+function txt(s, x, y, size, color, o = {}) {
+  g.save(); g.font = `${o.italic ? "italic " : ""}${o.weight ?? 800} ${size}px ${o.font ?? SANS}`; g.textAlign = o.align ?? "center"; g.globalAlpha *= o.a ?? 1;
+  if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = o.blur ?? 30; }
+  if (o.stroke) { g.lineJoin = "round"; g.lineWidth = o.stroke; g.strokeStyle = o.strokeColor ?? "#000"; g.strokeText(s, x, y); }
+  g.fillStyle = color; g.fillText(s, x, y); g.restore();
+}
+function rrect(x, y, w, h, r, fill, stroke, lw = 3) { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); } }
+function portrait(k, cx, cy, r, ring, filter) {
+  const i = IM[k]; if (!i) return;
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+  g.fillStyle = "#f4efea"; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  if (filter) g.filter = filter;
+  g.drawImage(i, cx - r, cy - r, 2 * r, 2 * r); g.restore();
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.lineWidth = 10; g.strokeStyle = ring; g.shadowColor = ring; g.shadowBlur = 30; g.stroke(); g.restore();
+}
+function pill(s, x, y, size, bg, color) {
+  g.save(); g.font = `900 ${size}px ${SANS}`; const w = g.measureText(s).width + size * 1.3; g.restore();
+  rrect(x, y - size * 1.1, w, size * 1.6, size * 0.8, bg); txt(s, x + w / 2, y + size * 0.12, size, color, { weight: 900 });
+}
+function heart(x, y, size, color, rot, alpha) { g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = alpha; txt("♥", 0, 0, size, color, { weight: 900 }); g.restore(); }
+
+function despair() {
+  g.save(); g.beginPath(); g.rect(0, TOP, MID, STRIP - TOP); g.clip();
+  const bg = g.createLinearGradient(0, TOP, 0, STRIP); bg.addColorStop(0, "#101522"); bg.addColorStop(1, "#05070c"); g.fillStyle = bg; g.fillRect(0, TOP, MID, STRIP - TOP);
+  g.strokeStyle = "rgba(150,170,210,.07)"; g.lineWidth = 2;
+  for (let i = 0; i < 70; i += 1) { const x = rnd() * MID, y = TOP + rnd() * (STRIP - TOP); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 18, y + 60); g.stroke(); }
+  const v = g.createRadialGradient(390, 470, 120, 390, 470, 560); v.addColorStop(0, "rgba(200,20,40,0)"); v.addColorStop(1, "rgba(200,20,40,.45)"); g.fillStyle = v; g.fillRect(0, TOP, MID, STRIP - TOP);
+  pill("APPEAL: DENIED", 48, TOP + 62, 26, "#B91C1C", "#FFF");
+  txt("3,999", 388 - 5, 300, 168, "rgba(0,220,255,.55)", { font: MONO, weight: 900 });
+  txt("3,999", 388 + 5, 300, 168, "rgba(255,0,60,.7)", { font: MONO, weight: 900 });
+  txt("3,999", 388, 300, 168, "#F2F2F2", { font: MONO, weight: 900 });
+  txt("LIKES · 1 SHORT", 388, 378, 30, "#FCA5A5", { font: MONO, weight: 800 });
+  portrait("shocked", 300, 548, 148, "#B91C1C", "grayscale(.75) brightness(.8) contrast(1.15)");
+  g.save(); g.translate(500, 450); g.rotate(-0.55); g.shadowColor = "rgba(255,40,60,.8)"; g.shadowBlur = 40;
+  const h = IM.hammer; if (h) g.drawImage(h, -150, -150, 300, 300); g.restore();
+  for (let i = 0; i < 7; i += 1) { const a = -0.3 + i * 0.35; g.strokeStyle = "rgba(255,200,80,.85)"; g.lineWidth = 5; g.beginPath(); g.moveTo(410 + Math.cos(a) * 60, 470 + Math.sin(a) * 60); g.lineTo(410 + Math.cos(a) * 105, 470 + Math.sin(a) * 105); g.stroke(); }
+  g.save(); g.translate(430, 680); g.rotate(-0.045);
+  rrect(-330, -58, 660, 96, 10, "rgba(120,0,10,.92)", "#FF3850", 6);
+  txt("“This decision is final.”", 0, 8, 50, "#FFFFFF", { font: SERIF, weight: 700, italic: true });
+  g.restore();
+  g.restore();
+}
+function release() {
+  g.save(); g.beginPath(); g.rect(MID, TOP, W - MID, STRIP - TOP); g.clip();
+  const bg = g.createRadialGradient(1200, 520, 40, 1200, 520, 700); bg.addColorStop(0, "#FFD27A"); bg.addColorStop(0.45, "#FF7A45"); bg.addColorStop(1, "#B8325A"); g.fillStyle = bg; g.fillRect(MID, TOP, W - MID, STRIP - TOP);
+  g.save(); g.translate(1200, 520);
+  for (let i = 0; i < 28; i += 1) { g.rotate((Math.PI * 2) / 28); g.fillStyle = i % 2 ? "rgba(255,255,255,.16)" : "rgba(255,240,200,.08)"; g.beginPath(); g.moveTo(0, 0); g.lineTo(900, -70); g.lineTo(900, 70); g.closePath(); g.fill(); }
+  g.restore();
+  for (let i = 0; i < 46; i += 1) heart(MID + 30 + rnd() * 760, TOP + 20 + rnd() * 620, 22 + rnd() * 42, ["#FF2E88", "#FFFFFF", "#FF6FB0", "#FFE14D"][i % 4], rnd() - 0.5, 0.55 + rnd() * 0.45);
+  pill("ACCOUNT: RESTORED", 848, TOP + 62, 26, "#15803D", "#FFF");
+  txt("4,000", 1180, 300, 160, "#FFFFFF", { font: MONO, weight: 900, glow: "#FF2E88", blur: 40, stroke: 12, strokeColor: "#C2185B" });
+  txt("♥", 1520, 282, 104, "#FF2E88", { weight: 900, glow: "#FFF", blur: 30 });
+  txt("LIKES · INSTANT REVIEW", 1200, 378, 30, "#4A0A1E", { font: MONO, weight: 900 });
+  portrait("relieved", 1050, 548, 148, "#FFD24D");
+  g.save(); g.translate(1335, 668); g.rotate(0.03);
+  rrect(-245, -88, 490, 150, 26, "#FFFFFF", "#1D9BF0", 6);
+  g.beginPath(); g.moveTo(-170, -88); g.lineTo(-215, -138); g.lineTo(-120, -88); g.closePath(); g.fillStyle = "#FFFFFF"; g.fill();
+  txt("Support ✓", -215, -40, 28, "#1D9BF0", { align: "left", weight: 900 });
+  txt("“Hey, just saw this.”", 0, 30, 46, "#111", { weight: 900 });
+  g.restore();
+  g.restore();
+}
+function crack() {
+  seed = 4000;
+  const pts = [[MID, TOP]]; for (let y = TOP + 40; y < STRIP; y += 46) pts.push([MID + (rnd() - 0.5) * 70, y]); pts.push([MID, STRIP]);
+  g.save(); g.lineJoin = "miter";
+  for (const [lw, color, blur] of [[26, "rgba(255,255,255,.25)", 40], [12, "#FFFFFF", 30], [4, "#FFE14D", 0]]) {
+    g.strokeStyle = color; g.lineWidth = lw; g.shadowColor = "#FFF7C2"; g.shadowBlur = blur;
+    g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+  }
+  g.restore();
+  g.save(); g.shadowColor = "#FF2E88"; g.shadowBlur = 50;
+  g.beginPath(); g.arc(MID, 445, 86, 0, Math.PI * 2); g.fillStyle = "#FF2E88"; g.fill();
+  g.lineWidth = 8; g.strokeStyle = "#FFFFFF"; g.stroke(); g.restore();
+  txt("+1", MID, 448, 76, "#FFFFFF", { weight: 900 });
+  txt("♥", MID, 500, 40, "#FFFFFF", { weight: 900 });
+  rrect(MID - 135, 552, 270, 50, 25, "#111", "#FFFFFF", 3);
+  txt("ONE MORE LIKE", MID, 586, 26, "#FFFFFF", { weight: 900 });
+}
+function frame() {
+  g.fillStyle = "#14110f"; g.fillRect(0, 0, W, TOP);
+  txt("BANTHROPIC  /  APPEAL REVIEW", 48, 60, 34, "#F7E6DA", { font: MONO, weight: 800, align: "left" });
+  txt("01:17 AM", W - 48, 60, 36, "#FF7A45", { font: MONO, weight: 900, align: "right" });
+  g.fillStyle = "#0b0908"; g.fillRect(0, STRIP, W, H - STRIP);
+  g.font = `900 56px ${SANS}`;
+  const a = "Same account. Same ban. ", b = "One more like.", wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = (W - wa - wb) / 2;
+  txt(a, x0, 828, 56, "#FFFFFF", { weight: 900, align: "left" });
+  txt(b, x0 + wa, 828, 56, "#FF4F9A", { weight: 900, align: "left" });
+  txt(`UNOFFICIAL PARODY · likes simulated · fictional in-game dialogue · Dario Survival Runner · ${SHARE.url} · ${SHARE.handle}`, W / 2, 878, 20, "#A8998A", { weight: 700 });
+}
+window.DURATION = 0; window.AUDIO_CUES = [];
+window.renderAt = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); seed = 1117; despair(); release(); crack(); frame(); };
+window.ready.then(() => renderAt(0));
+</script>
+</body>
+</html>
