@@ -17,15 +17,15 @@ The background images in `assets/backgrounds/` are included as source material a
 
 ## Publishing
 
-The repository is private, so the games cannot be opened by other people yet. The simplest option is GitHub Pages:
+The games are static HTML, so any static host works. The links in the games point to Vercel:
 
-1. Make the repository public (Settings → General → Danger Zone → Change visibility).
-2. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`.
-3. The site appears at `https://ssimple12138.github.io/dario-survival-runner/` after a minute or two.
+1. On vercel.com: Add New → Project → import `ssimple12138/dario-survival-runner` (a private repository is fine).
+2. Name the project `banthropic`, leave Framework Preset on Other, no build command, output directory `.` (the repository root).
+3. Deploy. The site is `https://banthropic.vercel.app/` if that name is free; Vercel shows the real address after the first deploy.
 
-That address is what the score cards, the Ban Notice Maker credit line and the link preview in `index.html` point to. If you host the games anywhere else, change `url` in `src/share.json` and run `node tools/build.mjs`. The X handle on the score cards is set in the same file.
+That address is what the score cards, the Ban Notice Maker credit line and the link preview in `index.html` point to. If Vercel gives a different address, change `url` in `src/share.json`, run `node tools/build.mjs`, and push. The X handle on the score cards is set in the same file.
 
-`index.html` includes Open Graph and Twitter card tags with `og-image.png`, so a link posted on X shows a large preview image. `.nojekyll` makes GitHub Pages serve the files as they are.
+`index.html` includes Open Graph and Twitter card tags with `og-image.png`, so a link posted on X shows a large preview image. `.nojekyll` keeps GitHub Pages from processing the files if you host there instead.
 
 ## Remix kit
 
