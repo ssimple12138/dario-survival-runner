@@ -110,6 +110,11 @@
     font-size: 13px; line-height: 1.45; margin-top: 10px; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s;
   }
   .x-reply.show { opacity: 1; transform: translateY(0); }
+  .revive-stats { clear: both; margin-top: 12px; font-size: 13px; color: #C7C2B8; font-variant-numeric: tabular-nums; }
+  .revive-continue { display: none; margin-top: 14px; width: 100%; }
+  .revive-continue.show { display: block; }
+  .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 9; pointer-events: none; font: 900 120px Georgia, "Times New Roman", serif; color: #D97757; text-shadow: 0 6px 24px rgba(0,0,0,0.45); }
+  .countdown.hidden { display: none; }
   .appeal-img { float: right; width: 88px; height: 88px; margin: 0 0 6px 12px; image-rendering: pixelated; }
   .reply-portrait { float: left; width: 40px; height: 40px; border-radius: 50%; margin: 0 10px 4px 0; object-fit: cover; background: #10162B; }
 
@@ -161,6 +166,7 @@
     <canvas id="gameCanvas" width="960" height="492"></canvas>
 
     <div class="easter-toast" id="easterToast"></div>
+    <div class="countdown hidden" id="countdownEl"></div>
 
     <div class="overlay" id="startOverlay">
       <div class="start-card">
@@ -253,6 +259,8 @@
           <b style="color:#1D9BF0;">edwin @edwinarbus</b> &#10003;<br/>
           "We've unbanned your account. I'm really sorry for the trouble here. Will DM you for more context."
         </div>
+        <div class="revive-stats" id="reviveStats"></div>
+        <button class="accent-btn revive-continue" id="reviveContinueBtn" type="button">Back to work &#9654; (Space)</button>
       </div>
     </div>
   </div>
@@ -290,6 +298,10 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   var easterToast = document.getElementById('easterToast');
   var altAccountBadge = document.getElementById('altAccountBadge');
   var muteBtn = document.getElementById('muteBtn');
+  var reviveContinueBtn = document.getElementById('reviveContinueBtn');
+  var reviveStatsEl = document.getElementById('reviveStats');
+  var countdownEl = document.getElementById('countdownEl');
+  var reviveReady = false;
 
   // ---------- Embedded images ----------
   var IMG = {};
@@ -472,7 +484,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   function startNewRun(isAltAccount) {
     if (isAltAccount) game.altAccountNum += 1;
     altAccountBadge.textContent = (isAltAccount || game.altAccountNum > 1 ? 'Alt account #' : 'Account #') + game.altAccountNum;
-    game.phase = 'RUNNING';
+    game.phase = 'COUNTDOWN';
     game.stage = 1;
     game.revivedThisRun = false;
     game.score = 0; game.uptimeSec = 0; game.prompts = 0; game.toolCalls = 0; game.fileEdits = 0;
@@ -490,8 +502,11 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     startOverlay.classList.add('hidden');
     banOverlay.classList.add('hidden');
     reviveOverlay.classList.add('hidden');
-    play('call-claude', 0.7);
-    startBgm();
+    runCountdown(function() {
+      game.phase = 'RUNNING';
+      play('call-claude', 0.7);
+      startBgm();
+    });
   }
 
   function transitionStage(newStage) {
@@ -549,8 +564,11 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     reviveOverlay.classList.remove('hidden');
     edwinReplyEl.classList.remove('show');
     likeCounterEl.textContent = '0';
+    reviveReady = false;
+    reviveContinueBtn.classList.remove('show');
+    reviveStatsEl.textContent = '';
     var startTime = performance.now();
-    var targetLikes = 4028, dur = 1250, lastTick = 0;
+    var targetLikes = 4028, dur = 2200, lastTick = 0;
     function tickLikes(now) {
       var t = Math.min(1, (now - startTime) / dur);
       var eased = 1 - Math.pow(1 - t, 3);
@@ -562,7 +580,9 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
       } else {
         edwinReplyEl.classList.add('show');
         play('win', 0.8);
-        setTimeout(completeRevive, 950);
+        reviveStatsEl.textContent = 'Score ' + Math.floor(game.score) + '  ·  Uptime ' + game.uptimeSec.toFixed(1) + 's  ·  Prompts ' + game.prompts + '  ·  Stage ' + game.stage + '  ·  Account #' + game.altAccountNum;
+        reviveContinueBtn.classList.add('show');
+        reviveReady = true;
       }
     }
     requestAnimationFrame(tickLikes);
@@ -580,6 +600,38 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     addFloatText(game.player.x + 80, game.player.y - 110, '@edwinarbus unbanned you! (brief immunity)', '#38BDF8');
     startBgm();
     spawnParticles(game.player.x + 30, game.player.y - 40, '#38BDF8', 24);
+  }
+
+  function continueAfterRevive() {
+    if (game.phase !== 'REVIVING' || !reviveReady) return;
+    reviveReady = false;
+    reviveContinueBtn.classList.remove('show');
+    reviveOverlay.classList.add('hidden');
+    runCountdown(completeRevive);
+  }
+
+  var countdownTimer = null, countdownDone = null;
+  function runCountdown(done) {
+    clearTimeout(countdownTimer);
+    countdownDone = done;
+    var n = 3;
+    (function step() {
+      if (n === 0) { finishCountdown(); return; }
+      countdownEl.textContent = String(n);
+      countdownEl.classList.remove('hidden');
+      play('like-tick', 0.6);
+      n -= 1;
+      countdownTimer = setTimeout(step, 700);
+    })();
+  }
+  function finishCountdown() {
+    clearTimeout(countdownTimer);
+    var done = countdownDone;
+    countdownDone = null;
+    countdownEl.textContent = 'GO!';
+    countdownEl.classList.remove('hidden');
+    countdownTimer = setTimeout(function() { countdownEl.classList.add('hidden'); }, 450);
+    if (done) done();
   }
 
   function triggerEasterEgg() {
@@ -662,6 +714,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   function requestDuckEnd() { game.keys.duck = false; }
 
   window.addEventListener('keydown', function(e) {
+    if (reviveReady && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); continueAfterRevive(); return; }
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) requestJumpStart(); }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) requestDuckStart(); }
   });
@@ -692,6 +745,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   document.getElementById('startBtn').addEventListener('click', function() { startNewRun(false); });
   document.getElementById('newAltBtn').addEventListener('click', function() { startNewRun(true); });
   document.getElementById('reviveBtn').addEventListener('click', startRevive4000Likes);
+  reviveContinueBtn.addEventListener('click', continueAfterRevive);
   document.getElementById('shareCardBtn').addEventListener('click', exportShareCard);
 
   // ---------- Spawning ----------
@@ -1140,6 +1194,8 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     triggerIsolatedRush: function() { game.isolatedTimer = 6.5; },
     forceBan: function() { triggerBan(); },
     forceRevive: function() { startRevive4000Likes(); },
+    continueRevive: function() { continueAfterRevive(); },
+    skipCountdown: function() { if (countdownDone) finishCountdown(); },
     forceEasterEgg: function() { triggerEasterEgg(); },
     getShareCard: function() { exportShareCard(); return game.lastShareCard; },
     setInvulnerable: function(on) { game.testInvuln = !!on; },

@@ -158,6 +158,10 @@
   .badge-icon { width: 18px; height: 20px; vertical-align: middle; margin-right: 4px; image-rendering: pixelated; }
   .modal { max-height: calc(100vh - 36px); overflow-y: auto; }
   #revive-portrait { width: 120px; height: 120px; margin-top: 14px; border-radius: 50%; border: 3px solid #48dbfb; object-fit: cover; opacity: 0; transform: scale(0.8); transition: opacity 0.25s, transform 0.25s; }
+  #revive-reply { max-width: 640px; text-align: center; font-size: 18px; line-height: 1.5; color: #f5f8fa; background: rgba(29,155,240,0.12); border-left: 4px solid #1d9bf0; border-radius: 10px; padding: 12px 16px; }
+  #revive-stats { font-size: 15px; color: #c8b8a8; font-variant-numeric: tabular-nums; }
+  #revive-continue { width: auto; min-width: 320px; max-width: 420px; padding: 12px 28px; }
+  #countdown { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; pointer-events: none; font: 900 170px system-ui, -apple-system, sans-serif; color: #ffeaa7; text-shadow: 0 8px 30px rgba(0,0,0,0.6); }
   #revive-portrait.show { opacity: 1; transform: scale(1); }
 </style>
 </head>
@@ -191,6 +195,7 @@
 
   <div id="turn-hint" class="hidden">Turn ahead</div>
   <div id="status-toast" class="hidden"></div>
+  <div id="countdown" class="hidden"></div>
 
   <!-- Start Overlay -->
   <div id="start-overlay" class="overlay">
@@ -252,6 +257,9 @@
     <div id="revive-likes-num">0 ❤️</div>
     <div style="font-size:14px;color:#ffeaa7;">Goal: 4,000 likes to trigger a manual review</div>
     <img id="revive-portrait" alt="Dario, unbanned" />
+    <div id="revive-reply" class="hidden"><b style="color:#1d9bf0;">Manual review team</b><br/>&ldquo;We've unbanned your account. Really sorry for the trouble here.&rdquo;</div>
+    <div id="revive-stats"></div>
+    <button id="revive-continue" class="btn btn-primary hidden">&#9654; Back to work (Space)</button>
   </div>
 
   <script>
@@ -4977,6 +4985,9 @@ void main() {
           (this.activeMeshes = []),
           (this.coins = []),
           (this.stumbleAnim = 0),
+          (this.countdown = 0),
+          (this.lastCount = null),
+          (this.reviveContinue = null),
           this.initDOM(),
           this.initThree(),
           this.buildCharacters(),
@@ -5013,6 +5024,10 @@ void main() {
                 this.handleEvent({ type: "ENTER_TURN_ZONE", payload: { turnZone: { allowed: [e], required: !0 } } }));
             },
             revive4000Likes: () => this.doRevive4000Likes(),
+            continueRevive: () => this.continueAfterRevive(),
+            skipCountdown: () => {
+              ((this.countdown = 0), this.renderCountdown());
+            },
             restart: () => this.startGame(),
             sprites: () => this.debugSprites(),
             audioPlayed: () => this.sfx.played.slice(),
@@ -5061,6 +5076,10 @@ void main() {
           titlePortrait: document.getElementById("title-portrait"),
           banPortrait: document.getElementById("ban-portrait"),
           revivePortrait: document.getElementById("revive-portrait"),
+          countdownEl: document.getElementById("countdown"),
+          reviveReply: document.getElementById("revive-reply"),
+          reviveStats: document.getElementById("revive-stats"),
+          reviveContinueBtn: document.getElementById("revive-continue"),
         }),
           (this.el.maskBadge = document.getElementById("mask-badge")),
           this.el.titlePortrait && (this.el.titlePortrait.src = ns.images.portrait),
@@ -5071,6 +5090,7 @@ void main() {
           this.el.startBtn.addEventListener("click", () => this.startGame()),
           this.el.restartBtn.addEventListener("click", () => this.startGame()),
           this.el.reviveBtn.addEventListener("click", () => this.doRevive4000Likes()),
+          this.el.reviveContinueBtn.addEventListener("click", () => this.continueAfterRevive()),
           this.el.meterBtn.addEventListener("click", () => this.activateVpnDash()),
           this.el.shareBtn.addEventListener("click", () => this.generateShareCard()),
           this.el.easterEggBtn.addEventListener("click", () => {
@@ -5422,6 +5442,11 @@ void main() {
       }
       bindInputs() {
         window.addEventListener("keydown", (r) => {
+          if (this.reviveContinue && (r.code === "Space" || r.code === "Enter")) {
+            (r.preventDefault(), this.continueAfterRevive());
+            return;
+          }
+          if (this.countdown > 0) return;
           if (this.state.phase === ge.IDLE) {
             (r.code === "Space" || r.code === "Enter") && (r.preventDefault(), this.startGame());
             return;
@@ -5461,7 +5486,7 @@ void main() {
           s.addEventListener(
             "touchend",
             (r) => {
-              if (r.changedTouches.length === 0) return;
+              if (r.changedTouches.length === 0 || this.countdown > 0) return;
               let a = r.changedTouches[0].clientX - e,
                 o = r.changedTouches[0].clientY - t,
                 l = Math.abs(a),
@@ -5496,6 +5521,7 @@ void main() {
           this.showTicker(is[1].headline),
           this.sfx.start(),
           this.sfx.startBgm(),
+          this.startCountdown(),
           this.updateHUD());
       }
       doJump() {
@@ -5604,28 +5630,48 @@ void main() {
       }
       doRevive4000Likes() {
         if (this.state.phase !== ge.BANNED || this.state.reviveUsed) return;
-        (this.handleEvent({ type: "REVIVE_4000_LIKES" }), this.el.banModal.classList.add("hidden"), this.el.reviveAnim.classList.remove("hidden"));
+        (this.handleEvent({ type: "REVIVE_4000_LIKES" }), this.el.banModal.classList.add("hidden"), this.el.reviveAnim.classList.remove("hidden"), this.el.reviveReply.classList.add("hidden"), this.el.reviveContinueBtn.classList.add("hidden"), (this.el.reviveStats.textContent = ""));
         let e = 0,
           t = () => {
-            ((e = Math.min(4e3, e + 500)),
+            ((e = Math.min(4e3, e + 125)),
               (this.el.reviveLikesNum.textContent = e.toLocaleString() + " \u2764\uFE0F"),
               this.sfx.likeTick(),
               this.el.revivePortrait && this.el.revivePortrait.classList.toggle("show", e >= 4e3),
               e < 4e3
                 ? setTimeout(t, 65)
-                : setTimeout(() => {
+                : this.showReviveContinue(() => {
                     if ((this.el.reviveAnim.classList.add("hidden"), this.currentSegment && this.segT >= this.currentSegment.length - 4)) {
                       let n = this.currentSegment.endType === "RIGHT" ? "RIGHT" : "LEFT";
                       this.executeSegmentTurn(n);
                     } else if (this.currentSegment) for (let n of this.currentSegment.obstacles) Math.abs(n.t - this.segT) < 10 && (n.hit = !0);
                     (this.handleEvent({ type: "RESUME_AFTER_REVIVE" }),
-                      this.sfx.revive(),
                       this.sfx.startBgm(),
                       this.showToast("\u2705 4,000 likes reached! Temporarily unbanned by manual review (with a shield)", 2600),
                       this.updateHUD());
-                  }, 380));
+                  }));
           };
         t();
+      }
+      showReviveContinue(e) {
+        ((this.reviveContinue = e),
+          this.el.reviveReply.classList.remove("hidden"),
+          (this.el.reviveStats.textContent =
+            "Distance " + Math.floor(this.state.distance) + " m  \u00B7  Claude replies " + this.state.prompts + "  \u00B7  Uptime " + this.formatTime(this.state.uptime) + "  \u00B7  " + is[this.state.stage].name),
+          this.el.reviveContinueBtn.classList.remove("hidden"),
+          this.sfx.revive());
+      }
+      continueAfterRevive() {
+        let e = this.reviveContinue;
+        e && ((this.reviveContinue = null), this.el.reviveContinueBtn.classList.add("hidden"), e(), this.startCountdown());
+      }
+      startCountdown() {
+        ((this.countdownUntil = performance.now() + 3500), (this.countdown = 3.5), (this.lastCount = null), this.renderCountdown());
+      }
+      renderCountdown() {
+        let e = Math.ceil(this.countdown - 0.5),
+          t = this.countdown <= 0 ? "" : e > 0 ? String(e) : "GO!";
+        t !== this.lastCount &&
+          ((this.lastCount = t), (this.el.countdownEl.textContent = t), this.el.countdownEl.classList.toggle("hidden", !t), t && this.sfx.likeTick());
       }
       generateShareCard() {
         let e = this.el.shareCanvas;
@@ -5676,6 +5722,10 @@ void main() {
       update(e) {
         if (((e = Math.min(e, 0.05)), this.state.phase === ge.IDLE)) {
           ((this.runAnimTime += e), this.syncCharacterTransforms(e));
+          return;
+        }
+        if (this.countdown > 0) {
+          ((this.countdown = Math.max(0, (this.countdownUntil - performance.now()) / 1e3)), this.renderCountdown(), this.syncCharacterTransforms(e));
           return;
         }
         if (this.state.phase === ge.BANNED || this.state.phase === ge.REVIVED_4000_LIKES) {

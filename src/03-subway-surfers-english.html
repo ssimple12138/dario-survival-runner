@@ -284,6 +284,10 @@
       border-radius: 12px; padding: 10px;
     }
     #likes-progress.show { display: block; }
+    #revive-continue { display: none; width: 100%; margin: 4px 0 12px; }
+    #revive-continue.show { display: block; }
+    #countdown { position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; pointer-events: none; font: 900 180px -apple-system, BlinkMacSystemFont, sans-serif; color: #fde68a; text-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+    #countdown.show { display: flex; }
     .likes-count { font-size: 20px; font-weight: 900; color: #f43f5e; }
 
     #share-preview {
@@ -348,6 +352,7 @@
 
   <!-- Center Toast -->
   <div id="center-toast"></div>
+  <div id="countdown"></div>
 
   <!-- Active Power-up Timers -->
   <div id="powerup-bars">
@@ -420,6 +425,7 @@
         <div style="font-size:12px;color:#93c5fd;margin-bottom:4px;">Posting your screenshot on X and asking everyone to like it…</div>
         <div class="likes-count" id="likes-count">❤️ 0 / 4,000 likes</div>
       </div>
+      <button class="btn-primary" id="revive-continue">▶ Back to work (Space)</button>
 
       <div class="modal-actions">
         <button class="btn-x-revive" id="revive-btn">𝕏 Post on X for 4,000 likes to get unbanned (once per run)</button>
@@ -5417,6 +5423,9 @@ void main() {
       blastAnim: 0,
       runCycle: 0,
       stumbleAnim: 0,
+      countdown: 0,
+      lastCount: null,
+      reviveContinue: null,
       lastTapTime: 0,
     },
     Te = {
@@ -5458,6 +5467,8 @@ void main() {
       sharePreview: document.getElementById("share-preview"),
       shareCanvas: document.getElementById("share-canvas"),
       banPortrait: document.getElementById("ban-portrait"),
+      countdown: document.getElementById("countdown"),
+      reviveContinue: document.getElementById("revive-continue"),
     },
     vu = null;
   function pn(i, e = 1600) {
@@ -5524,6 +5535,9 @@ void main() {
         case "RESET_WORLD":
           (w0(),
             xt.startBgm(),
+            (D.countdownUntil = performance.now() + 3500),
+            (D.countdown = 3.5),
+            (D.lastCount = null),
             Te.startOverlay.classList.add("hidden"),
             Te.banOverlay.classList.add("hidden"),
             Te.sharePreview.classList.remove("show"),
@@ -5605,10 +5619,10 @@ void main() {
   }
   function C0() {
     if (Le.phase !== Xe.BANNED || Le.reviveUsed) return;
-    ((Te.reviveBtn.disabled = !0), Te.likesProgress.classList.add("show"), Qe("REVIVE_4000_LIKES"));
+    ((Te.reviveBtn.disabled = !0), Te.likesProgress.classList.add("show"), Te.reviveContinue.classList.remove("show"), (D.reviveContinue = null), Qe("REVIVE_4000_LIKES"));
     let i = 0,
       e = performance.now(),
-      t = 900,
+      t = 2200,
       lastTick = 0;
     function n(s) {
       let r = Math.min(1, (s - e) / t);
@@ -5619,14 +5633,27 @@ void main() {
           ? requestAnimationFrame(n)
           : ((Te.likesCount.textContent = "\u2764\uFE0F 4,000 likes reached! Manual unban approved!"),
             Te.banPortrait && ec.darioPortraitRelieved && (Te.banPortrait.src = ec.darioPortraitRelieved),
-            setTimeout(() => {
+            (D.reviveContinue = () => {
               (Te.banOverlay.classList.add("hidden"),
                 Te.likesProgress.classList.remove("show"),
                 Qe("RESUME_AFTER_REVIVE"),
-                pn("\u{1F389} 4,000 likes! Manually unbanned. Keep running!", 1800));
-            }, 320)));
+                pn("\u{1F389} 4,000 likes! Manually unbanned. Keep running!", 1800),
+                (D.countdownUntil = performance.now() + 3500),
+            (D.countdown = 3.5),
+                (D.lastCount = null));
+            }),
+            Te.reviveContinue.classList.add("show")));
     }
     requestAnimationFrame(n);
+  }
+  function continueRevive() {
+    let i = D.reviveContinue;
+    i && ((D.reviveContinue = null), Te.reviveContinue.classList.remove("show"), i());
+  }
+  function subwayCountdownTick() {
+    let i = Math.ceil(D.countdown - 0.5),
+      e = D.countdown <= 0 ? "" : i > 0 ? String(i) : "GO!";
+    e !== D.lastCount && ((D.lastCount = e), (Te.countdown.textContent = e), Te.countdown.classList.toggle("show", !!e), e && xt.likeTick());
   }
   function I0() {
     let i = Te.shareCanvas,
@@ -5673,11 +5700,15 @@ void main() {
       Te.sharePreview.classList.add("show"));
   }
   window.addEventListener("keydown", (i) => {
+    if (D.reviveContinue && (i.code === "Space" || i.code === "Enter")) {
+      (i.preventDefault(), continueRevive());
+      return;
+    }
     if (Le.phase === Xe.IDLE && (i.code === "Space" || i.code === "Enter")) {
       (i.preventDefault(), Qe("START_RUN"));
       return;
     }
-    if (Le.phase === Xe.RUNNING)
+    if (Le.phase === Xe.RUNNING && D.countdown <= 0)
       switch (i.code) {
         case "ArrowLeft":
         case "KeyA":
@@ -5709,14 +5740,14 @@ void main() {
       let e = i.touches[0];
       ((Iu = e.clientX), (Pu = e.clientY));
       let t = performance.now();
-      (t - D.lastTapTime < 280 && Le.phase === Xe.RUNNING && Qe("ACTIVATE_HOVERBOARD"), (D.lastTapTime = t));
+      (t - D.lastTapTime < 280 && Le.phase === Xe.RUNNING && D.countdown <= 0 && Qe("ACTIVATE_HOVERBOARD"), (D.lastTapTime = t));
     },
     { passive: !0 },
   );
   tc.addEventListener(
     "touchend",
     (i) => {
-      if (Le.phase !== Xe.RUNNING) return;
+      if (Le.phase !== Xe.RUNNING || D.countdown > 0) return;
       let e = i.changedTouches[0],
         t = e.clientX - Iu,
         n = e.clientY - Pu;
@@ -5728,6 +5759,7 @@ void main() {
   Te.startBtn.addEventListener("click", () => Qe("START_RUN"));
   Te.restartBtn.addEventListener("click", () => Qe("START_RUN"));
   Te.reviveBtn.addEventListener("click", C0);
+  Te.reviveContinue.addEventListener("click", continueRevive);
   Te.hbBtn.addEventListener("click", () => Qe("ACTIVATE_HOVERBOARD"));
   Te.shareBtn.addEventListener("click", I0);
   Te.easterEggBtn.addEventListener("click", () => {
@@ -5792,7 +5824,7 @@ void main() {
   }
   var Su = performance.now();
   function L0(i) {
-    if ((D.frozen && (i = 0), Le.phase === Xe.RUNNING)) {
+    if ((D.countdown > 0 && ((D.countdown = Math.max(0, (D.countdownUntil - performance.now()) / 1e3)), subwayCountdownTick(), (i = 0)), D.frozen && (i = 0), Le.phase === Xe.RUNNING)) {
       ((D.uptime += i),
         ((Le.stage === 1 && (D.uptime >= 16 || D.score >= 700)) || (Le.stage === 2 && (D.uptime >= 38 || D.score >= 2100))) && Qe("STAGE_ESCALATE"));
       let d = ki[Le.stage].baseSpeed + Math.min(8, D.uptime * 0.12);
@@ -6011,6 +6043,10 @@ void main() {
           yr("vip", 0, -24),
           yr("jetpack", 1, -28),
           yr("hoverboard", 1, -24)));
+    },
+    continueRevive: () => continueRevive(),
+    skipCountdown: () => {
+      ((D.countdown = 0), subwayCountdownTick());
     },
     debugFreeze: (i) => {
       D.frozen = !!i;
