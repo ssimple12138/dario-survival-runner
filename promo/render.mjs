@@ -1,0 +1,83 @@
+// Renders promo/trailer.html into an MP4 for X (1920x1080, 30 fps, H.264 + AAC).
+// Usage: node promo/render.mjs                 full render -> promo/out/dario-survival-runner-trailer.mp4
+//        node promo/render.mjs --stills 3,12   PNG stills at the given seconds -> promo/out/stills/
+// Needs Google Chrome and ffmpeg (with libx264) on PATH or at the default install locations.
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const out = join(here, "out");
+mkdirSync(out, { recursive: true });
+const FPS = 30;
+const CHROME = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find(existsSync);
+const FFMPEG = process.env.FFMPEG || "ffmpeg";
+const stillsArg = process.argv.indexOf("--stills");
+const stills = stillsArg > 0 ? process.argv[stillsArg + 1].split(",").map(Number) : null;
+
+const profile = mkdtempSync(join(tmpdir(), "dario-trailer-"));
+const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=9341", `--user-data-dir=${profile}`, "--hide-scrollbars", "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let targets;
+for (let i = 0; i < 120 && !targets?.some((t) => t.type === "page"); i += 1) { try { targets = await (await fetch("http://127.0.0.1:9341/json")).json(); } catch {} await sleep(250); }
+const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  else if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push(m.params.args.map((a) => a.value).join(" "));
+});
+const send = (method, params = {}) => new Promise((resolve) => { id += 1; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params })); });
+const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
+const frame = async (t, format) => { await evaluate(`renderAt(${t})`); return Buffer.from((await send("Page.captureScreenshot", { format, quality: 92, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1 } })).result.data, "base64"); };
+
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: pathToFileURL(join(here, "trailer.html")).href });
+await sleep(1500);
+await evaluate("window.ready");
+const duration = await evaluate("window.DURATION");
+const cues = await evaluate("window.AUDIO_CUES");
+
+if (stills) {
+  mkdirSync(join(out, "stills"), { recursive: true });
+  for (const t of stills) writeFileSync(join(out, "stills", `t${String(t).replace(".", "_")}.png`), await frame(t, "png"));
+  console.log(`wrote ${stills.length} stills to ${join(out, "stills")}`);
+} else {
+  // Soundtrack: the game's chiptune BGM under its own sound effects, mixed at 22.05 kHz mono.
+  const RATE = 22050, files = { jump: "jump", duck: "duck", lane: "lane", collect: "collect", callClaude: "call-claude", shield: "shield", hit: "hit", stageUp: "stage-up", win: "win", ban: "ban", likeTick: "like-tick", newsAlert: "news-alert", bgm: "bgm-chiptune" };
+  const pcm = (name) => { const b = readFileSync(join(here, "..", "assets", "audio", `${files[name]}.wav`)); let o = 12; while (b.toString("ascii", o, o + 4) !== "data") o += 8 + b.readUInt32LE(o + 4); const n = b.readUInt32LE(o + 4) / 2, s = new Float32Array(n); for (let i = 0; i < n; i += 1) s[i] = b.readInt16LE(o + 8 + i * 2) / 32768; return s; };
+  const mix = new Float32Array(Math.ceil(duration * RATE));
+  const bgm = pcm("bgm"); const fade = 1.5 * RATE;
+  for (let i = 0; i < mix.length; i += 1) mix[i] = bgm[i % bgm.length] * 0.32 * Math.min(1, (mix.length - i) / fade, i / (0.4 * RATE));
+  const cache = {};
+  for (const [t, name, vol] of cues) { const s = (cache[name] ??= pcm(name)); const at = Math.round(t * RATE); for (let i = 0; i < s.length && at + i < mix.length; i += 1) mix[at + i] += s[i] * vol; }
+  const wav = Buffer.alloc(44 + mix.length * 2);
+  wav.write("RIFF", 0); wav.writeUInt32LE(36 + mix.length * 2, 4); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(RATE, 24); wav.writeUInt32LE(RATE * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write("data", 36); wav.writeUInt32LE(mix.length * 2, 40);
+  for (let i = 0; i < mix.length; i += 1) wav.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Math.tanh(mix[i] * 1.1))) * 32767), 44 + i * 2);
+  const audioPath = join(profile, "soundtrack.wav"); writeFileSync(audioPath, wav);
+
+  const target = join(out, "dario-survival-runner-trailer.mp4");
+  const ff = spawn(FFMPEG, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-i", audioPath,
+    "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", String(FPS),
+    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", target], { stdio: ["pipe", "inherit", "inherit"] });
+  const total = Math.round(duration * FPS);
+  for (let f = 0; f < total; f += 1) {
+    const jpg = await frame(f / FPS, "jpeg");
+    if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
+    if (f % 150 === 0) console.log(`frame ${f}/${total}`);
+  }
+  ff.stdin.end();
+  const code = await new Promise((r) => ff.on("close", r));
+  if (code !== 0) throw new Error(`ffmpeg exited with ${code}`);
+  console.log(`wrote ${target}`);
+  spawnSync(FFMPEG.replace(/ffmpeg(\.exe)?$/, "ffprobe$1"), ["-v", "error", "-show_entries", "format=duration,size:stream=codec_name,width,height,r_frame_rate", "-of", "compact", target], { stdio: "inherit" });
+}
+if (errors.length) console.log("page errors:", errors);
+ws.close(); chrome.kill();
+try { rmSync(profile, { recursive: true, force: true }); } catch {}
+process.exit(0);
