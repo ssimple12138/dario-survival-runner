@@ -11,7 +11,7 @@ music and the ban screen images.
 You may copy, redistribute, edit, remix and build on these files for any purpose, including
 commercially, as long as you give credit. A credit line like this is enough:
 
-> Art from Dario Survival Runner by @Zyw00_12138 (https://ssimple12138.github.io/dario-survival-runner/), CC BY 4.0
+> Art from Dario Survival Runner by @Zyw00_12138 (https://banthropic.vercel.app/), CC BY 4.0
 
 If you changed the files, say so, for example "edited from Dario Survival Runner art by @Zyw00_12138".
 
