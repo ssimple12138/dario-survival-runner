@@ -1,0 +1,106 @@
+{
+  "name": "dario-anthropic-asset-kit",
+  "version": "1.0.0",
+  "theme": {
+    "brand": "Claude 体验服 / Dario Survival Arcade",
+    "palette": {
+      "terracotta": "#D97757",
+      "cream": "#F4EFEA",
+      "charcoal": "#10162B",
+      "cyan": "#7DD7FF",
+      "violet": "#A48CFF",
+      "crimson": "#FF6F8F",
+      "amber": "#FFBF69"
+    }
+  },
+  "portraits": {
+    "darioPortrait": {
+      "path": "assets/sprites/dario-portrait.png",
+      "size": [512, 512],
+      "usage": "Title card, HUD avatar, result screen"
+    }
+  },
+  "spriteSheets": {
+    "darioSide": {
+      "path": "assets/sprites/dario-side-sheet.png",
+      "cellSize": [192, 192],
+      "frames": ["run-1", "run-2", "run-3", "jump", "duck", "hit"],
+      "individual": [
+        "assets/sprites/dario-side-run-1.png",
+        "assets/sprites/dario-side-run-2.png",
+        "assets/sprites/dario-side-run-3.png",
+        "assets/sprites/dario-side-jump.png",
+        "assets/sprites/dario-side-duck.png",
+        "assets/sprites/dario-side-hit.png"
+      ],
+      "usage": "Mode 1 (Prompt Wasteland / T-Rex Runner)"
+    },
+    "darioBack": {
+      "path": "assets/sprites/dario-back-sheet.png",
+      "cellSize": [192, 192],
+      "frames": ["run-1", "run-2", "jump", "slide"],
+      "individual": [
+        "assets/sprites/dario-back-run-1.png",
+        "assets/sprites/dario-back-run-2.png",
+        "assets/sprites/dario-back-jump.png",
+        "assets/sprites/dario-back-slide.png"
+      ],
+      "usage": "Mode 2 (Deadline Temple) & Mode 3 (Context Subway)"
+    },
+    "claudeItems": {
+      "path": "assets/sprites/claude-items-sheet.png",
+      "cellSize": [160, 160],
+      "frames": ["claude-spark", "token-capsule", "context-scroll", "safety-shield"],
+      "individual": [
+        "assets/sprites/claude-spark.png",
+        "assets/sprites/token-capsule.png",
+        "assets/sprites/context-scroll.png",
+        "assets/sprites/safety-shield.png"
+      ],
+      "usage": "Collectibles and power-ups across all 3 modes"
+    },
+    "obstacles": {
+      "path": "assets/obstacles/obstacles-sheet.png",
+      "cellSize": [192, 192],
+      "frames": ["barrier-429", "banner-begood", "popup-996", "gate-approval", "train-ban", "drone-risk"],
+      "individual": [
+        "assets/obstacles/barrier-429.png",
+        "assets/obstacles/banner-begood.png",
+        "assets/obstacles/popup-996.png",
+        "assets/obstacles/gate-approval.png",
+        "assets/obstacles/train-ban.png",
+        "assets/obstacles/drone-risk.png"
+      ],
+      "usage": "Mode-specific obstacles and ban hazards"
+    }
+  },
+  "backgrounds": {
+    "wasteland": {
+      "path": "assets/backgrounds/bg-wasteland.png",
+      "size": [1280, 720],
+      "usage": "Mode 1 (Prompt Wasteland)"
+    },
+    "temple": {
+      "path": "assets/backgrounds/bg-temple.png",
+      "size": [1280, 720],
+      "usage": "Mode 2 (Deadline Temple)"
+    },
+    "subway": {
+      "path": "assets/backgrounds/bg-subway.png",
+      "size": [1280, 720],
+      "usage": "Mode 3 (Context Subway)"
+    }
+  },
+  "audio": {
+    "jump": "assets/audio/jump.wav",
+    "duck": "assets/audio/duck.wav",
+    "lane": "assets/audio/lane.wav",
+    "collect": "assets/audio/collect.wav",
+    "callClaude": "assets/audio/call-claude.wav",
+    "shield": "assets/audio/shield.wav",
+    "hit": "assets/audio/hit.wav",
+    "stageUp": "assets/audio/stage-up.wav",
+    "win": "assets/audio/win.wav",
+    "ban": "assets/audio/ban.wav"
+  }
+}
