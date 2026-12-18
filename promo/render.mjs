@@ -53,7 +53,25 @@ if (stills) {
 } else {
   // Soundtrack: the game's chiptune BGM under its own sound effects, mixed at 22.05 kHz mono.
   const RATE = 22050, files = { jump: "jump", duck: "duck", lane: "lane", collect: "collect", callClaude: "call-claude", shield: "shield", hit: "hit", stageUp: "stage-up", win: "win", ban: "ban", likeTick: "like-tick", newsAlert: "news-alert", bgm: "bgm-chiptune" };
-  const pcm = (name) => { const b = readFileSync(join(here, "..", "assets", "audio", `${files[name]}.wav`)); let o = 12; while (b.toString("ascii", o, o + 4) !== "data") o += 8 + b.readUInt32LE(o + 4); const n = b.readUInt32LE(o + 4) / 2, s = new Float32Array(n); for (let i = 0; i < n; i += 1) s[i] = b.readInt16LE(o + 8 + i * 2) / 32768; return s; };
+  // Reads mono 8-bit or 16-bit PCM at any sample rate and resamples it to RATE.
+  const pcm = (name) => {
+    const b = readFileSync(join(here, "..", "assets", "audio", `${files[name]}.wav`));
+    let o = 12, rate = RATE, bits = 16;
+    while (o < b.length) {
+      const id = b.toString("ascii", o, o + 4), len = b.readUInt32LE(o + 4);
+      if (id === "fmt ") { rate = b.readUInt32LE(o + 12); bits = b.readUInt16LE(o + 22); }
+      if (id === "data") {
+        const n = bits === 8 ? len : len / 2, src = new Float32Array(n);
+        for (let i = 0; i < n; i += 1) src[i] = bits === 8 ? (b[o + 8 + i] - 128) / 128 : b.readInt16LE(o + 8 + i * 2) / 32768;
+        if (rate === RATE) return src;
+        const outN = Math.floor(n * RATE / rate), s = new Float32Array(outN);
+        for (let i = 0; i < outN; i += 1) { const x = i * rate / RATE, j = Math.floor(x), f = x - j; s[i] = src[j] * (1 - f) + src[Math.min(n - 1, j + 1)] * f; }
+        return s;
+      }
+      o += 8 + len + (len % 2);
+    }
+    throw new Error(`no audio data in ${name}`);
+  };
   const mix = new Float32Array(Math.ceil(duration * RATE));
   const bgm = pcm("bgm"); const fade = 1.5 * RATE;
   for (let i = 0; i < mix.length; i += 1) mix[i] = bgm[i % bgm.length] * 0.32 * Math.min(1, (mix.length - i) / fade, i / (0.4 * RATE));

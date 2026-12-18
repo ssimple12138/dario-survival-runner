@@ -45,7 +45,7 @@ The build fails if a referenced asset is missing, so an image that exists only o
 Two asset folders exist only to keep the inlined files small:
 
 - `assets/dino/` holds the 190 px sprite copies the dino build has always used.
-- `assets/small/` holds 256 px copies of the portraits, a 128 px BAN HAMMER icon, and an 11 kHz 8-bit copy of the chiptune BGM.
+- The newer sprites and the BGM are already size-optimized, so the builds inline them directly.
 
 ## Where the newer assets appear
 
