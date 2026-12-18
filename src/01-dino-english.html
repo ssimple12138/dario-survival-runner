@@ -110,6 +110,8 @@
     font-size: 13px; line-height: 1.45; margin-top: 10px; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s;
   }
   .x-reply.show { opacity: 1; transform: translateY(0); }
+  .appeal-img { float: right; width: 88px; height: 88px; margin: 0 0 6px 12px; image-rendering: pixelated; }
+  .reply-portrait { float: left; width: 40px; height: 40px; border-radius: 50%; margin: 0 10px 4px 0; object-fit: cover; background: #10162B; }
 
   .mobile-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #B4AEA3; }
   .touch-btns { display: flex; gap: 10px; width: 100%; max-width: 360px; }
@@ -177,7 +179,7 @@
         <div class="stage-pills">
           <div class="stage-pill"><b>Stage 1 &middot; Standard Account</b>Tune your prompts carefully and jump the ground barriers.</div>
           <div class="stage-pill"><b>Stage 2 &middot; Light Workaround</b>Breaking news speeds things up. Aerial banners (duck!) and Safety Shields appear.</div>
-          <div class="stage-pill"><b>Stage 3 &middot; Isolated Environment</b>1:17 AM dark mode. Collect Token + Context + Shield to trigger a 2x Isolation Rush.</div>
+          <div class="stage-pill"><b>Stage 3 &middot; Isolated Environment</b>1:17 AM dark mode. Collect VPN + API Key + Isolation Box to trigger a 2x Isolation Rush. Watch out for the BAN HAMMER.</div>
         </div>
         <button class="primary-btn" id="startBtn" type="button">Press Space / tap to start using Claude</button>
       </div>
@@ -236,6 +238,7 @@
 
     <div class="overlay ban-backdrop hidden" id="reviveOverlay">
       <div class="revive-box">
+        <img class="appeal-img" id="appealImg" alt="Dario posting on X" />
         <div style="font-size:12px;color:#8899A6;font-weight:700;">X VIRAL APPEAL IN PROGRESS</div>
         <div style="font-size:14px;margin-top:6px;line-height:1.45;">
           "My Claude account got banned at <b>1:17 AM</b>. 'This decision is final.' I literally just wanted to write code..."
@@ -246,6 +249,7 @@
           <span style="font-size:13px;color:#8899A6;font-weight:600;">/ 4,000 likes to get unbanned</span>
         </div>
         <div class="x-reply" id="edwinReply">
+          <img class="reply-portrait" id="relievedImg" alt="" />
           <b style="color:#1D9BF0;">edwin @edwinarbus</b> &#10003;<br/>
           "We've unbanned your account. I'm really sorry for the trouble here. Will DM you for more context."
         </div>
@@ -254,7 +258,7 @@
   </div>
 
   <div class="mobile-bar">
-    <span class="hint-desktop">Tip: from Stage 2, duck under the flying "BE GOOD" banners. In Stage 3, collect Token + Context + Shield for a 2x Isolation Rush.</span>
+    <span class="hint-desktop">Tip: from Stage 2, duck under the flying "BE GOOD" banners. In Stage 3, collect VPN + API Key + Isolation Box for a 2x Isolation Rush.</span>
     <div class="touch-btns">
       <button class="touch-btn" id="btnDuck" type="button">&#8595; Duck / Fast-fall</button>
       <button class="touch-btn" id="btnJump" type="button">&#8593; Jump (hold = higher)</button>
@@ -263,7 +267,7 @@
 </div>
 
 <script>
-window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png","run2":"asset:assets/dino/dario-side-run-2.png","run3":"asset:assets/dino/dario-side-run-3.png","jump":"asset:assets/dino/dario-side-jump.png","duck":"asset:assets/dino/dario-side-duck.png","hit":"asset:assets/dino/dario-side-hit.png","spark":"asset:assets/dino/claude-spark.png","token":"asset:assets/dino/token-capsule.png","scroll":"asset:assets/dino/context-scroll.png","shield":"asset:assets/dino/safety-shield.png","barrier429":"asset:assets/dino/barrier-429.png","banner":"asset:assets/dino/banner-begood.png","popup996":"asset:assets/dino/popup-996.png","gate":"asset:assets/dino/gate-approval.png","drone":"asset:assets/dino/drone-risk.png","train":"asset:assets/dino/train-ban.png","portrait":"asset:assets/dino/dario-portrait.png"},"audio":{"jump":"asset:assets/audio/jump.wav","duck":"asset:assets/audio/duck.wav","collect":"asset:assets/audio/collect.wav","call-claude":"asset:assets/audio/call-claude.wav","shield":"asset:assets/audio/shield.wav","hit":"asset:assets/audio/hit.wav","stage-up":"asset:assets/audio/stage-up.wav","win":"asset:assets/audio/win.wav","ban":"asset:assets/audio/ban.wav"}};
+window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png","run2":"asset:assets/dino/dario-side-run-2.png","run3":"asset:assets/dino/dario-side-run-3.png","jump":"asset:assets/dino/dario-side-jump.png","duck":"asset:assets/dino/dario-side-duck.png","hit":"asset:assets/dino/dario-side-hit.png","spark":"asset:assets/dino/claude-spark.png","token":"asset:assets/dino/token-capsule.png","scroll":"asset:assets/dino/context-scroll.png","shield":"asset:assets/dino/safety-shield.png","barrier429":"asset:assets/dino/barrier-429.png","banner":"asset:assets/dino/banner-begood.png","popup996":"asset:assets/dino/popup-996.png","gate":"asset:assets/dino/gate-approval.png","drone":"asset:assets/dino/drone-risk.png","train":"asset:assets/dino/train-ban.png","portrait":"asset:assets/dino/dario-portrait.png","portraitShocked":"asset:assets/small/dario-portrait-shocked.png","portraitRelieved":"asset:assets/small/dario-portrait-relieved.png","portraitAlt":"asset:assets/small/dario-portrait-alt.png","appeal":"asset:assets/sprites/dario-side-appeal.png","banHammer":"asset:assets/obstacles/ban-hammer-side.png","banHammerIcon":"asset:assets/small/ban-hammer-icon.png","signFinal":"asset:assets/obstacles/sign-final-decision.png","vipCar":"asset:assets/obstacles/vip-car-gold.png","isoVpn":"asset:assets/sprites/powerup-vpn-capsule.png","isoApi":"asset:assets/sprites/powerup-api-key.png","isoBox":"asset:assets/sprites/powerup-iso-box.png"},"audio":{"jump":"asset:assets/audio/jump.wav","duck":"asset:assets/audio/duck.wav","collect":"asset:assets/audio/collect.wav","call-claude":"asset:assets/audio/call-claude.wav","shield":"asset:assets/audio/shield.wav","hit":"asset:assets/audio/hit.wav","stage-up":"asset:assets/audio/stage-up.wav","win":"asset:assets/audio/win.wav","ban":"asset:assets/audio/ban.wav","like-tick":"asset:assets/audio/like-tick.wav","news-alert":"asset:assets/audio/news-alert.wav","bgm":"asset:assets/small/bgm-chiptune-lofi.wav"}};
 </script>
 <script>
 (function() {
@@ -299,7 +303,9 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     IMG[k] = im;
   });
   document.getElementById('titlePortrait').src = window.DARIO_ASSETS.images.portrait;
-  document.getElementById('banPortrait').src = window.DARIO_ASSETS.images.portrait;
+  document.getElementById('banPortrait').src = window.DARIO_ASSETS.images.portraitShocked;
+  document.getElementById('appealImg').src = window.DARIO_ASSETS.images.appeal;
+  document.getElementById('relievedImg').src = window.DARIO_ASSETS.images.portraitRelieved;
 
   // ---------- Embedded audio (wav data URIs) ----------
   var audioCtx = null;
@@ -325,6 +331,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
         try {
           audioCtx.decodeAudioData(b64ToBuf(sounds[name])).then(function(buf) {
             buffers[name] = buf; audioDecoded++;
+            if (name === 'bgm' && game.phase === 'RUNNING') startBgm();
             pendingPlays = pendingPlays.filter(function(q) {
               if (q.name !== name) return true;
               if (performance.now() - q.at < 1500) play(name, q.vol);
@@ -340,7 +347,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
   function play(name, vol) {
     if (muted) return;
     var ac = ensureAudio();
-    if (!ac || !buffers[name]) return;
+    if (!ac) return;
     if (!buffers[name]) { pendingPlays.push({ name: name, vol: vol, at: performance.now() }); return; }
     var src = ac.createBufferSource();
     var g = ac.createGain();
@@ -350,12 +357,31 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     src.start();
     audioPlays[name] = (audioPlays[name] || 0) + 1;
   }
+  var bgmSource = null;
+  function startBgm() {
+    if (muted || bgmSource) return;
+    var ac = ensureAudio();
+    if (!ac || !buffers.bgm) return;
+    var g = ac.createGain();
+    g.gain.value = 0.22;
+    bgmSource = ac.createBufferSource();
+    bgmSource.buffer = buffers.bgm;
+    bgmSource.loop = true;
+    bgmSource.connect(g); g.connect(ac.destination);
+    bgmSource.start();
+  }
+  function stopBgm() {
+    if (!bgmSource) return;
+    try { bgmSource.stop(); } catch (e) {}
+    bgmSource = null;
+  }
   ['pointerdown', 'keydown'].forEach(function(ev) {
     window.addEventListener(ev, function() { ensureAudio(); }, { once: false });
   });
   muteBtn.addEventListener('click', function() {
     muted = !muted;
     muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    if (muted) stopBgm(); else if (game.phase === 'RUNNING') startBgm();
   });
 
   var STAGE_NAMES = {
@@ -421,6 +447,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     newsTicker.classList.add('show');
     game.tickerTimer = duration || 4.6;
     play('stage-up', 0.75);
+    setTimeout(function() { play('news-alert', 0.55); }, 260);
   }
   var easterTimerId = null;
   function showEasterToast(htmlMsg, duration) {
@@ -464,6 +491,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     banOverlay.classList.add('hidden');
     reviveOverlay.classList.add('hidden');
     play('call-claude', 0.7);
+    startBgm();
   }
 
   function transitionStage(newStage) {
@@ -482,6 +510,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     game.phase = 'BANNED';
     game.hitstopTimer = 0.14;
     game.shakeTimer = 0.35;
+    stopBgm();
     play('hit', 0.8);
     setTimeout(function() { play('ban', 0.8); }, 160);
     var rounded = Math.floor(game.score);
@@ -490,6 +519,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
       try { localStorage.setItem('dario_dino_en_best', String(rounded)); } catch (e) {}
     }
     var reviveBtn = document.getElementById('reviveBtn');
+    document.getElementById('banPortrait').src = window.DARIO_ASSETS.images[game.altAccountNum > 1 ? 'portraitAlt' : 'portraitShocked'];
     if (game.revivedThisRun) {
       banCard.classList.add('final-dark');
       banTitle.textContent = "We've made a final decision";
@@ -520,11 +550,13 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     edwinReplyEl.classList.remove('show');
     likeCounterEl.textContent = '0';
     var startTime = performance.now();
-    var targetLikes = 4028, dur = 1250;
+    var targetLikes = 4028, dur = 1250, lastTick = 0;
     function tickLikes(now) {
       var t = Math.min(1, (now - startTime) / dur);
       var eased = 1 - Math.pow(1 - t, 3);
-      likeCounterEl.textContent = Math.floor(eased * targetLikes).toLocaleString('en-US');
+      var likes = Math.floor(eased * targetLikes);
+      likeCounterEl.textContent = likes.toLocaleString('en-US');
+      if (Math.floor(likes / 500) > lastTick) { lastTick = Math.floor(likes / 500); play('like-tick', 0.45); }
       if (t < 1) {
         requestAnimationFrame(tickLikes);
       } else {
@@ -546,6 +578,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     p.y = GROUND_Y; p.vy = 0; p.grounded = true; p.posture = 'RUN';
     reviveOverlay.classList.add('hidden');
     addFloatText(game.player.x + 80, game.player.y - 110, '@edwinarbus unbanned you! (brief immunity)', '#38BDF8');
+    startBgm();
     spawnParticles(game.player.x + 30, game.player.y - 40, '#38BDF8', 24);
   }
 
@@ -669,7 +702,9 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     GATE_WAIT:   { img: 'gate',       w: 70, h: 58, aerial: false },
     TRAIN_BAN:   { img: 'train',      w: 54, h: 64, aerial: false },
     BANNER_BEGOOD: { img: 'banner',   w: 112, h: 78, aerial: true },
-    DRONE_RISK:  { img: 'drone',      w: 80, h: 61, aerial: true }
+    DRONE_RISK:  { img: 'drone',      w: 80, h: 61, aerial: true },
+    SIGN_FINAL:  { img: 'signFinal',  w: 48, h: 60, aerial: false },
+    BAN_HAMMER:  { img: 'banHammer',  w: 46, h: 58, aerial: false }
   };
 
   function addObstacle(kind, x) {
@@ -692,7 +727,8 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
       return;
     }
     var types = ['BARRIER_429', 'POPUP_996', 'GATE_WAIT'];
-    if (stage === 3) types.push('TRAIN_BAN');
+    if (stage >= 2) types.push('SIGN_FINAL');
+    if (stage === 3) types.push('TRAIN_BAN', 'BAN_HAMMER');
     addObstacle(types[Math.floor(Math.random() * types.length)]);
   }
 
@@ -850,7 +886,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
           game.promptCounter += 1;
           spawnParticles(c.x, cy, '#D97757', 8);
           addFloatText(c.x, cy - 22, '+' + pts + ' Claude reply', '#D97757');
-          play(game.promptCounter % 4 === 0 ? 'callClaude' : 'collect', 0.7);
+          play(game.promptCounter % 4 === 0 ? 'call-claude' : 'collect', 0.7);
         } else if (c.kind === 'TOKEN') {
           var tp = 40 * scoreMult;
           game.score += tp; game.toolCalls += 3;
@@ -871,7 +907,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
         } else if (c.kind === 'ISO_PART') {
           game.isoParts[c.part] = true;
           spawnParticles(c.x, cy, '#34D399', 14);
-          addFloatText(c.x, cy - 24, 'Isolation kit: ' + { token: 'Token', context: 'Context', shield: 'Shield' }[c.part], '#34D399');
+          addFloatText(c.x, cy - 24, 'Isolation kit: ' + ISO_NAME[c.part], '#34D399');
           play('shield', 0.6);
           if (game.isoParts.token && game.isoParts.context && game.isoParts.shield) {
             game.isoParts = { token: false, context: false, shield: false };
@@ -921,17 +957,28 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     else { key = ['run1', 'run2', 'run3', 'run2'][Math.floor(p.animTime * 3.2) % 4]; }
     if (p.posture === 'DUCK' && game.phase !== 'BANNED') cx = p.x + 29;
     drawImgBottom(key, cx, p.y + 2, h);
+    if (game.phase === 'BANNED') drawImgBottom('banHammerIcon', cx + 18, p.y - h + 18, 64);
   }
 
   function drawObstacle(o) {
     var d = OBSTACLES[o.kind];
+    if (o.kind === 'BAN_HAMMER') {
+      ctx.save();
+      ctx.translate(o.x + o.w / 2, o.y + o.h);
+      ctx.rotate(Math.sin(game.uptimeSec * 9) * 0.22);
+      drawImgBottom(d.img, 0, 0, o.h);
+      ctx.restore();
+      return;
+    }
     drawImgBottom(d.img, o.x + o.w / 2, o.y + o.h, o.h);
   }
 
   var COLLECT_IMG = { CLAUDE_REPLY: 'spark', TOKEN: 'token', SCROLL: 'scroll', SHIELD: 'shield' };
+  var ISO_IMG = { token: 'isoVpn', context: 'isoApi', shield: 'isoBox' };
+  var ISO_NAME = { token: 'VPN', context: 'API Key', shield: 'Iso Box' };
   function drawCollectible(c) {
     var cy = c.y + Math.sin(c.bob) * 5;
-    var key = c.kind === 'ISO_PART' ? { token: 'token', context: 'scroll', shield: 'shield' }[c.part] : COLLECT_IMG[c.kind];
+    var key = c.kind === 'ISO_PART' ? ISO_IMG[c.part] : COLLECT_IMG[c.kind];
     var h = c.kind === 'CLAUDE_REPLY' ? 38 : 42;
     if (c.kind === 'ISO_PART') {
       ctx.save();
@@ -959,7 +1006,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     ctx.fillText(STAGE_NAMES[game.stage], 30, topPad + 20);
 
     if (game.stage === 3) {
-      var parts = [['Token', game.isoParts.token], ['Context', game.isoParts.context], ['Shield', game.isoParts.shield]];
+      var parts = [[ISO_NAME.token, game.isoParts.token], [ISO_NAME.context, game.isoParts.context], [ISO_NAME.shield, game.isoParts.shield]];
       parts.forEach(function(item, idx) {
         var got = item[1] || game.isolatedTimer > 0;
         var bx = 18 + idx * 74, by = topPad + 38;
@@ -1014,9 +1061,10 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
       ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
       ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(W, 128); ctx.moveTo(0, 160); ctx.lineTo(W, 160); ctx.stroke();
       game.vipCruisers.forEach(function(v) {
+        drawImgBottom('vipCar', v.x + 28, 160, 30);
         ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
         ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(v.label, v.x, 149);
+        ctx.fillText(v.label, v.x + 64, 149);
       });
     }
 
@@ -1099,7 +1147,7 @@ window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png"
     clearEntities: function() { game.obstacles = []; game.collectibles = []; },
     addCollectible: function(kind, part) { game.collectibles.push({ kind: kind, part: part, x: game.player.x + 30, y: GROUND_Y - 40, bob: 0 }); },
     spawnTestObstacle: function(kind) {
-      var map = { AERIAL_MANIFESTO: 'BANNER_BEGOOD', BAN_HAMMER: 'BARRIER_429' };
+      var map = { AERIAL_MANIFESTO: 'BANNER_BEGOOD' };
       var k = map[kind] || kind || 'BARRIER_429';
       addObstacle(k, game.player.x + 240);
     }
