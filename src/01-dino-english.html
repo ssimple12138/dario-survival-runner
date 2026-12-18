@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Dario Survival: Dino Run - Claude Ban Runner</title>
+<style>
+  :root {
+    --claude-orange: #D97757;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #1B1A18; color: #F5F2EB;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .shell { width: 100%; max-width: 1040px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 700; color: #F5F2EB; }
+  .brand-badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: rgba(217, 119, 87, 0.2); color: #F29C7C; border: 1px solid rgba(217, 119, 87, 0.45);
+  }
+  .top-controls { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C7C2B8; }
+  .pill-btn {
+    background: rgba(255,255,255,0.08); color: #F5F2EB; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  .pill-btn:hover { background: rgba(255,255,255,0.15); }
+
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 8.2; min-height: 310px; max-height: 540px;
+    border-radius: 16px; overflow: hidden; background: #FAF6F0; touch-action: none;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  canvas#gameCanvas { width: 100%; height: 100%; display: block; image-rendering: auto; }
+
+  .ticker {
+    position: absolute; top: 0; left: 0; right: 0; height: 30px; background: #B91C1C; color: #FFF;
+    display: flex; align-items: center; font-size: 12px; font-weight: 700; z-index: 6;
+    transform: translateY(-100%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .ticker.show { transform: translateY(0); }
+  .ticker-tag { background: #111; color: #FDE047; padding: 0 10px; height: 100%; display: flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+  .ticker-text { padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .easter-toast {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 20, 19, 0.94); color: #F5F2EB; border: 1px solid rgba(217, 119, 87, 0.6);
+    border-radius: 12px; padding: 10px 16px; font-size: 13px; z-index: 8; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s; box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: 90%; text-align: center;
+  }
+  .easter-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; padding: 18px; }
+  .overlay.hidden { display: none; }
+
+  .start-card {
+    background: rgba(250, 246, 240, 0.96); color: #1F1E1D; border: 1px solid rgba(31, 30, 29, 0.14);
+    border-radius: 18px; padding: 18px 24px; max-width: 600px; width: 100%; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .start-head { display: flex; align-items: center; gap: 18px; text-align: left; }
+  .portrait {
+    width: 118px; height: 118px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    border: 4px solid #D97757; box-shadow: 0 6px 18px rgba(0,0,0,0.25); background: #10162B;
+  }
+  .start-card h1 { margin: 4px 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 26px; color: #1F1E1D; }
+  .start-sub { margin: 0; font-size: 13px; color: #57534E; line-height: 1.5; }
+  .stage-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; text-align: left; }
+  .stage-pill { background: #FFF; border: 1px solid rgba(31,30,29,0.1); border-radius: 10px; padding: 8px 10px; font-size: 11px; line-height: 1.4; }
+  .stage-pill b { display: block; color: #D97757; margin-bottom: 2px; font-size: 12px; }
+
+  .primary-btn { background: #1F1E1D; color: #FAF6F0; border: none; border-radius: 10px; padding: 11px 22px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .primary-btn:hover { background: #33312F; }
+  .accent-btn { background: #D97757; color: #FFF; border: none; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .accent-btn:hover { background: #C86646; }
+  .accent-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ghost-btn { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; opacity: 0.85; }
+
+  .ban-backdrop { background: rgba(14, 14, 13, 0.82); }
+  .ban-card {
+    background: #FFFFFF; color: #1F1E1D; border-radius: 16px; max-width: 540px; width: 100%;
+    padding: 18px 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); text-align: left; border: 1px solid rgba(0,0,0,0.08);
+  }
+  .ban-card.final-dark { background: #1B1B19; color: #F5F2EB; border: 1px solid rgba(255,255,255,0.12); }
+  .ban-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .claude-wordmark { display: flex; align-items: center; gap: 7px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 700; }
+  .ban-body { display: flex; gap: 16px; align-items: flex-start; }
+  .ban-portrait { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(217,119,87,0.7); margin-top: 4px; }
+  .ban-title { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; margin: 4px 0 6px; }
+  .ban-desc { font-size: 13px; line-height: 1.5; margin: 0 0 6px; opacity: 0.85; }
+  .ban-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .stat-box { background: rgba(128,128,128,0.1); border-radius: 10px; padding: 8px; text-align: center; }
+  .stat-box .val { font-size: 17px; font-weight: 800; color: #D97757; font-variant-numeric: tabular-nums; }
+  .stat-box .lbl { font-size: 10px; opacity: 0.72; margin-top: 2px; }
+  .ban-fineprint { font-size: 11px; opacity: 0.62; margin: 8px 0 14px; line-height: 1.4; }
+  .ban-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .revive-box {
+    background: #14171A; color: #F5F8FA; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
+    padding: 20px 24px; max-width: 460px; width: 100%; text-align: left; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .x-like-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-size: 26px; font-weight: 800; color: #F91880; font-variant-numeric: tabular-nums; }
+  .x-reply {
+    background: rgba(255,255,255,0.06); border-left: 3px solid #1D9BF0; border-radius: 8px; padding: 10px 12px;
+    font-size: 13px; line-height: 1.45; margin-top: 10px; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s;
+  }
+  .x-reply.show { opacity: 1; transform: translateY(0); }
+
+  .mobile-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #B4AEA3; }
+  .touch-btns { display: flex; gap: 10px; width: 100%; max-width: 360px; }
+  .touch-btn {
+    flex: 1; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08); color: #F5F2EB; font-size: 13px; font-weight: 700; cursor: pointer; touch-action: none;
+  }
+  .touch-btn:active { background: rgba(217, 119, 87, 0.35); border-color: #D97757; }
+
+  @media (max-width: 680px) {
+    .shell { padding: 8px 10px; }
+    .stage-pills { grid-template-columns: 1fr; }
+    .ban-stats { grid-template-columns: repeat(2, 1fr); }
+    .brand-title { font-size: 16px; }
+    .hint-desktop { display: none; }
+    .portrait { width: 84px; height: 84px; }
+    .start-card h1 { font-size: 20px; }
+    .ban-portrait { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-bar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <g stroke="#D97757" stroke-width="2.6" stroke-linecap="round">
+          <line x1="16" y1="3" x2="16" y2="29"/><line x1="3" y1="16" x2="29" y2="16"/>
+          <line x1="6.8" y1="6.8" x2="25.2" y2="25.2"/><line x1="25.2" y1="6.8" x2="6.8" y2="25.2"/>
+        </g>
+      </svg>
+      <span class="brand-title">Dario Survival: Dino Run</span>
+      <span class="brand-badge" id="altAccountBadge">Account #1</span>
+    </div>
+    <div class="top-controls">
+      <span class="hint-desktop">Space / Up: jump (hold for a higher jump) &middot; Down: duck / fast-fall</span>
+      <button class="pill-btn" id="muteBtn" type="button">Sound: On</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="ticker" id="newsTicker">
+      <span class="ticker-tag">BREAKING</span>
+      <span class="ticker-text" id="tickerText">Outside researchers disclose a Claude safety incident. Policy is being tightened.</span>
+    </div>
+
+    <canvas id="gameCanvas" width="960" height="492"></canvas>
+
+    <div class="easter-toast" id="easterToast"></div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="start-card">
+        <div class="start-head">
+          <img class="portrait" id="titlePortrait" alt="Dario portrait" />
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#D97757;letter-spacing:0.8px;">ENDLESS RUNNER &middot; CHROME DINO EDITION</div>
+            <h1>Dario just wants to use Claude</h1>
+            <p class="start-sub">
+              Dario, CEO of Anthropic, is sprinting with his coffee just to get a few Claude replies.
+              Jump over the <b>429</b> barriers, <b>996</b> alert stacks and <b>WAIT</b> approval gates,
+              duck under the flying <b>"BE GOOD"</b> banners, and survive the <b>1:17 AM</b> ban wave.
+            </p>
+          </div>
+        </div>
+        <div class="stage-pills">
+          <div class="stage-pill"><b>Stage 1 &middot; Standard Account</b>Tune your prompts carefully and jump the ground barriers.</div>
+          <div class="stage-pill"><b>Stage 2 &middot; Light Workaround</b>Breaking news speeds things up. Aerial banners (duck!) and Safety Shields appear.</div>
+          <div class="stage-pill"><b>Stage 3 &middot; Isolated Environment</b>1:17 AM dark mode. Collect Token + Context + Shield to trigger a 2x Isolation Rush.</div>
+        </div>
+        <button class="primary-btn" id="startBtn" type="button">Press Space / tap to start using Claude</button>
+      </div>
+    </div>
+
+    <div class="overlay ban-backdrop hidden" id="banOverlay">
+      <div class="ban-card" id="banCard">
+        <div class="ban-header">
+          <div class="claude-wordmark">
+            <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+              <g stroke="#D97757" stroke-width="2.8" stroke-linecap="round">
+                <line x1="16" y1="3" x2="16" y2="29"/><line x1="3" y1="16" x2="29" y2="16"/>
+                <line x1="6.8" y1="6.8" x2="25.2" y2="25.2"/><line x1="25.2" y1="6.8" x2="6.8" y2="25.2"/>
+              </g>
+            </svg>
+            <span>Claude</span>
+          </div>
+          <span style="font-size:11px;opacity:0.65;border:1px solid currentColor;padding:2px 8px;border-radius:6px;">Sign out</span>
+        </div>
+
+        <div class="ban-body">
+          <img class="ban-portrait" id="banPortrait" alt="Dario portrait" />
+          <div style="flex:1">
+            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="18" width="24" height="17" rx="3"/>
+              <path d="M13 18V12a7 7 0 0 1 14 0v6"/>
+              <circle cx="20" cy="25" r="2.2"/><path d="M20 27.2V31"/>
+            </svg>
+            <div class="ban-title" id="banTitle">Your account is on hold</div>
+            <p class="ban-desc" id="banDesc"></p>
+          </div>
+        </div>
+
+        <div class="ban-stats">
+          <div class="stat-box"><div class="val" id="statScore">0</div><div class="lbl">SCORE</div></div>
+          <div class="stat-box"><div class="val" id="statUptime">0.0s</div><div class="lbl">UPTIME</div></div>
+          <div class="stat-box"><div class="val" id="statPrompts">0</div><div class="lbl">PROMPTS</div></div>
+          <div class="stat-box"><div class="val" id="statStage">Stage 1</div><div class="lbl">STAGE REACHED</div></div>
+        </div>
+        <div style="font-size:11px;opacity:0.75;display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span id="statTools">Tool Calls: 0 &middot; File Edits: 0</span>
+          <span id="statBest">Best: 0</span>
+        </div>
+
+        <div class="ban-fineprint">
+          Paid subscriptions are usually cancelled when an account is put on hold, but App Store subscriptions aren't. Apple can keep charging you until you cancel it.
+        </div>
+
+        <div class="ban-actions">
+          <button class="primary-btn" id="newAltBtn" type="button">Quietly open a new account</button>
+          <button class="accent-btn" id="reviveBtn" type="button">Post on X for 4,000 likes to get unbanned</button>
+          <button class="ghost-btn" id="shareCardBtn" type="button">Save score card</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay ban-backdrop hidden" id="reviveOverlay">
+      <div class="revive-box">
+        <div style="font-size:12px;color:#8899A6;font-weight:700;">X VIRAL APPEAL IN PROGRESS</div>
+        <div style="font-size:14px;margin-top:6px;line-height:1.45;">
+          "My Claude account got banned at <b>1:17 AM</b>. 'This decision is final.' I literally just wanted to write code..."
+        </div>
+        <div class="x-like-row">
+          <span>&#9829;</span>
+          <span id="likeCounter">0</span>
+          <span style="font-size:13px;color:#8899A6;font-weight:600;">/ 4,000 likes to get unbanned</span>
+        </div>
+        <div class="x-reply" id="edwinReply">
+          <b style="color:#1D9BF0;">edwin @edwinarbus</b> &#10003;<br/>
+          "We've unbanned your account. I'm really sorry for the trouble here. Will DM you for more context."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-bar">
+    <span class="hint-desktop">Tip: from Stage 2, duck under the flying "BE GOOD" banners. In Stage 3, collect Token + Context + Shield for a 2x Isolation Rush.</span>
+    <div class="touch-btns">
+      <button class="touch-btn" id="btnDuck" type="button">&#8595; Duck / Fast-fall</button>
+      <button class="touch-btn" id="btnJump" type="button">&#8593; Jump (hold = higher)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.DARIO_ASSETS = {"images":{"run1":"asset:assets/dino/dario-side-run-1.png","run2":"asset:assets/dino/dario-side-run-2.png","run3":"asset:assets/dino/dario-side-run-3.png","jump":"asset:assets/dino/dario-side-jump.png","duck":"asset:assets/dino/dario-side-duck.png","hit":"asset:assets/dino/dario-side-hit.png","spark":"asset:assets/dino/claude-spark.png","token":"asset:assets/dino/token-capsule.png","scroll":"asset:assets/dino/context-scroll.png","shield":"asset:assets/dino/safety-shield.png","barrier429":"asset:assets/dino/barrier-429.png","banner":"asset:assets/dino/banner-begood.png","popup996":"asset:assets/dino/popup-996.png","gate":"asset:assets/dino/gate-approval.png","drone":"asset:assets/dino/drone-risk.png","train":"asset:assets/dino/train-ban.png","portrait":"asset:assets/dino/dario-portrait.png"},"audio":{"jump":"asset:assets/audio/jump.wav","duck":"asset:assets/audio/duck.wav","collect":"asset:assets/audio/collect.wav","call-claude":"asset:assets/audio/call-claude.wav","shield":"asset:assets/audio/shield.wav","hit":"asset:assets/audio/hit.wav","stage-up":"asset:assets/audio/stage-up.wav","win":"asset:assets/audio/win.wav","ban":"asset:assets/audio/ban.wav"}};
+</script>
+<script>
+(function() {
+  'use strict';
+
+  var canvas = document.getElementById('gameCanvas');
+  var ctx = canvas.getContext('2d');
+  var W = 960, H = 492, GROUND_Y = 412;
+
+  var startOverlay = document.getElementById('startOverlay');
+  var banOverlay = document.getElementById('banOverlay');
+  var banCard = document.getElementById('banCard');
+  var banTitle = document.getElementById('banTitle');
+  var banDesc = document.getElementById('banDesc');
+  var reviveOverlay = document.getElementById('reviveOverlay');
+  var likeCounterEl = document.getElementById('likeCounter');
+  var edwinReplyEl = document.getElementById('edwinReply');
+  var newsTicker = document.getElementById('newsTicker');
+  var tickerText = document.getElementById('tickerText');
+  var easterToast = document.getElementById('easterToast');
+  var altAccountBadge = document.getElementById('altAccountBadge');
+  var muteBtn = document.getElementById('muteBtn');
+
+  // ---------- Embedded images ----------
+  var IMG = {};
+  var imgLoaded = 0, imgFailed = 0;
+  var imgKeys = Object.keys(window.DARIO_ASSETS.images);
+  imgKeys.forEach(function(k) {
+    var im = new Image();
+    im.onload = function() { imgLoaded++; };
+    im.onerror = function() { imgFailed++; };
+    im.src = window.DARIO_ASSETS.images[k];
+    IMG[k] = im;
+  });
+  document.getElementById('titlePortrait').src = window.DARIO_ASSETS.images.portrait;
+  document.getElementById('banPortrait').src = window.DARIO_ASSETS.images.portrait;
+
+  // ---------- Embedded audio (wav data URIs) ----------
+  var audioCtx = null;
+  var buffers = {};
+  var audioDecoded = 0, audioFailed = 0;
+  var pendingPlays = [];
+  var audioPlays = {};
+  var muted = false;
+  function b64ToBuf(dataUri) {
+    var b64 = dataUri.split(',')[1];
+    var bin = atob(b64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr.buffer;
+  }
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      var sounds = window.DARIO_ASSETS.audio;
+      Object.keys(sounds).forEach(function(name) {
+        try {
+          audioCtx.decodeAudioData(b64ToBuf(sounds[name])).then(function(buf) {
+            buffers[name] = buf; audioDecoded++;
+            pendingPlays = pendingPlays.filter(function(q) {
+              if (q.name !== name) return true;
+              if (performance.now() - q.at < 1500) play(name, q.vol);
+              return false;
+            });
+          }, function() { audioFailed++; });
+        } catch (e) { audioFailed++; }
+      });
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function() {});
+    return audioCtx;
+  }
+  function play(name, vol) {
+    if (muted) return;
+    var ac = ensureAudio();
+    if (!ac || !buffers[name]) return;
+    if (!buffers[name]) { pendingPlays.push({ name: name, vol: vol, at: performance.now() }); return; }
+    var src = ac.createBufferSource();
+    var g = ac.createGain();
+    g.gain.value = vol == null ? 0.7 : vol;
+    src.buffer = buffers[name];
+    src.connect(g); g.connect(ac.destination);
+    src.start();
+    audioPlays[name] = (audioPlays[name] || 0) + 1;
+  }
+  ['pointerdown', 'keydown'].forEach(function(ev) {
+    window.addEventListener(ev, function() { ensureAudio(); }, { once: false });
+  });
+  muteBtn.addEventListener('click', function() {
+    muted = !muted;
+    muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+  });
+
+  var STAGE_NAMES = {
+    1: 'Stage 1 - Standard Account',
+    2: 'Stage 2 - Light Workaround',
+    3: 'Stage 3 - Isolated Environment'
+  };
+
+  var game = {
+    phase: 'IDLE',
+    stage: 1,
+    altAccountNum: 1,
+    revivedThisRun: false,
+    score: 0,
+    bestScore: Number(localStorage.getItem('dario_dino_en_best') || 0),
+    uptimeSec: 0,
+    prompts: 0,
+    toolCalls: 0,
+    fileEdits: 0,
+    baseSpeed: 370,
+    speed: 370,
+    shakeTimer: 0,
+    hitstopTimer: 0,
+    tickerTimer: 0,
+    easterTriggered: false,
+    hasShield: false,
+    shieldTimer: 0,
+    isoParts: { token: false, context: false, shield: false },
+    isolatedTimer: 0,
+    iFrames: 0,
+    promptCounter: 0,
+    player: {
+      x: 104, y: GROUND_Y,
+      vy: 0,
+      standW: 44, standH: 64, duckW: 58, duckH: 36,
+      posture: 'RUN', grounded: true,
+      coyoteTimer: 0, jumpBuffer: 0, animTime: 0
+    },
+    obstacles: [], collectibles: [], particles: [], floatingTexts: [],
+    clouds: [], vipCruisers: [],
+    groundOffset: 0, spawnTimer: 1.1, collectTimer: 0.9, powerupTimer: 6.5,
+    keys: { jump: false, duck: false }
+  };
+
+  var GRAVITY = 2150, JUMP_VEL = -760, JUMP_CUT_MULT = 0.48, FAST_FALL_VEL = 960;
+  var COYOTE_MAX = 0.085, JUMP_BUFFER_MAX = 0.11;
+  var STAGE2_SCORE = 350, STAGE3_SCORE = 880, EASTER_SCORE = 1200;
+
+  function initDecor() {
+    game.clouds = [];
+    for (var i = 0; i < 6; i++) {
+      game.clouds.push({ x: 140 + i * 175, y: 62 + (i % 3) * 42, w: 58 + (i % 2) * 24, speed: 24 + (i % 3) * 10 });
+    }
+    game.vipCruisers = [
+      { x: 180, label: 'BIG V (1.4M) - VIP IMMUNITY LANE', speed: 120 },
+      { x: 640, label: 'INFLUENCER VIP - IMMUNITY', speed: 135 }
+    ];
+  }
+  initDecor();
+
+  function showTicker(msg, duration) {
+    tickerText.textContent = msg;
+    newsTicker.classList.add('show');
+    game.tickerTimer = duration || 4.6;
+    play('stage-up', 0.75);
+  }
+  var easterTimerId = null;
+  function showEasterToast(htmlMsg, duration) {
+    easterToast.innerHTML = htmlMsg;
+    easterToast.classList.add('show');
+    clearTimeout(easterTimerId);
+    easterTimerId = setTimeout(function() { easterToast.classList.remove('show'); }, duration || 2600);
+  }
+  function addFloatText(x, y, text, color) {
+    game.floatingTexts.push({ x: x, y: y, text: text, color: color || '#D97757', life: 0.95, maxLife: 0.95 });
+  }
+  function spawnParticles(x, y, color, count) {
+    var n = count || 12;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 70 + Math.random() * 210;
+      game.particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, size: 3 + Math.random() * 4, color: color, life: 0.45 + Math.random() * 0.3 });
+    }
+  }
+
+  // ---------- State transitions ----------
+  function startNewRun(isAltAccount) {
+    if (isAltAccount) game.altAccountNum += 1;
+    altAccountBadge.textContent = (isAltAccount || game.altAccountNum > 1 ? 'Alt account #' : 'Account #') + game.altAccountNum;
+    game.phase = 'RUNNING';
+    game.stage = 1;
+    game.revivedThisRun = false;
+    game.score = 0; game.uptimeSec = 0; game.prompts = 0; game.toolCalls = 0; game.fileEdits = 0;
+    game.speed = game.baseSpeed;
+    game.shakeTimer = 0; game.hitstopTimer = 0; game.tickerTimer = 0;
+    game.easterTriggered = false;
+    game.hasShield = false; game.shieldTimer = 0;
+    game.isoParts = { token: false, context: false, shield: false };
+    game.isolatedTimer = 0; game.iFrames = 0;
+    var p = game.player;
+    p.y = GROUND_Y; p.vy = 0; p.posture = 'RUN'; p.grounded = true; p.coyoteTimer = 0; p.jumpBuffer = 0;
+    game.obstacles = []; game.collectibles = []; game.particles = []; game.floatingTexts = [];
+    game.spawnTimer = 1.05; game.collectTimer = 0.7; game.powerupTimer = 6.0;
+    newsTicker.classList.remove('show');
+    startOverlay.classList.add('hidden');
+    banOverlay.classList.add('hidden');
+    reviveOverlay.classList.add('hidden');
+    play('call-claude', 0.7);
+  }
+
+  function transitionStage(newStage) {
+    if (newStage <= game.stage || newStage > 3) return;
+    game.stage = newStage;
+    if (newStage === 2) {
+      showTicker('Outside researchers disclose a Claude safety controversy. Risk controls tighten. Entering Stage 2: Light Workaround', 5.2);
+      addFloatText(W / 2, 190, 'STAGE 2 - Light Workaround (duck under BE GOOD banners!)', '#D97757');
+    } else if (newStage === 3) {
+      showTicker('1:17 AM: major safety incident disclosed. New safety layer online. Entering Stage 3: Isolated Environment', 5.6);
+      addFloatText(W / 2, 205, 'STAGE 3 - 1:17 AM Isolated Environment', '#34D399');
+    }
+  }
+
+  function triggerBan() {
+    game.phase = 'BANNED';
+    game.hitstopTimer = 0.14;
+    game.shakeTimer = 0.35;
+    play('hit', 0.8);
+    setTimeout(function() { play('ban', 0.8); }, 160);
+    var rounded = Math.floor(game.score);
+    if (rounded > game.bestScore) {
+      game.bestScore = rounded;
+      try { localStorage.setItem('dario_dino_en_best', String(rounded)); } catch (e) {}
+    }
+    var reviveBtn = document.getElementById('reviveBtn');
+    if (game.revivedThisRun) {
+      banCard.classList.add('final-dark');
+      banTitle.textContent = "We've made a final decision";
+      banDesc.innerHTML = "After careful review, we decided not to restore your access to Claude. <b>This decision is final</b>, so you can't request another review. (The 4,000-like appeal was already used this run.)";
+      reviveBtn.disabled = true;
+      reviveBtn.textContent = '4,000-like unban already used this run';
+    } else {
+      banCard.classList.remove('final-dark');
+      banTitle.textContent = 'Your account is on hold';
+      banDesc.innerHTML = "We put your account on hold on <b>Dec 17, 2026, 1:17 AM</b> because of unusual activity. This decision is final, so you can't request another review.";
+      reviveBtn.disabled = false;
+      reviveBtn.textContent = 'Post on X for 4,000 likes to get unbanned (once per run)';
+    }
+    document.getElementById('statScore').textContent = String(rounded);
+    document.getElementById('statUptime').textContent = game.uptimeSec.toFixed(1) + 's';
+    document.getElementById('statPrompts').textContent = String(game.prompts);
+    document.getElementById('statStage').textContent = 'Stage ' + game.stage;
+    document.getElementById('statTools').textContent = 'Tool Calls: ' + game.toolCalls + '  |  File Edits: ' + game.fileEdits;
+    document.getElementById('statBest').textContent = 'Best: ' + game.bestScore;
+    banOverlay.classList.remove('hidden');
+  }
+
+  function startRevive4000Likes() {
+    if (game.phase !== 'BANNED' || game.revivedThisRun) return;
+    game.phase = 'REVIVING';
+    banOverlay.classList.add('hidden');
+    reviveOverlay.classList.remove('hidden');
+    edwinReplyEl.classList.remove('show');
+    likeCounterEl.textContent = '0';
+    var startTime = performance.now();
+    var targetLikes = 4028, dur = 1250;
+    function tickLikes(now) {
+      var t = Math.min(1, (now - startTime) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      likeCounterEl.textContent = Math.floor(eased * targetLikes).toLocaleString('en-US');
+      if (t < 1) {
+        requestAnimationFrame(tickLikes);
+      } else {
+        edwinReplyEl.classList.add('show');
+        play('win', 0.8);
+        setTimeout(completeRevive, 950);
+      }
+    }
+    requestAnimationFrame(tickLikes);
+  }
+
+  function completeRevive() {
+    if (game.phase !== 'REVIVING') return;
+    game.revivedThisRun = true;
+    game.phase = 'RUNNING';
+    game.iFrames = 2.6;
+    game.obstacles = game.obstacles.filter(function(o) { return o.x > game.player.x + 280; });
+    var p = game.player;
+    p.y = GROUND_Y; p.vy = 0; p.grounded = true; p.posture = 'RUN';
+    reviveOverlay.classList.add('hidden');
+    addFloatText(game.player.x + 80, game.player.y - 110, '@edwinarbus unbanned you! (brief immunity)', '#38BDF8');
+    spawnParticles(game.player.x + 30, game.player.y - 40, '#38BDF8', 24);
+  }
+
+  function triggerEasterEgg() {
+    game.easterTriggered = true;
+    game.score += 100;
+    play('call-claude', 0.7);
+    showEasterToast('<b>Claude:</b> "I cannot verify your identity."', 1800);
+    setTimeout(function() { if (game.phase === 'RUNNING') showEasterToast('<b>Dario:</b> "...Keep pushing."', 1600); }, 1850);
+    setTimeout(function() { if (game.phase === 'RUNNING') { showEasterToast('<b>System:</b> "Welcome back, Dario." (+100 bonus)', 2200); play('win', 0.6); } }, 3550);
+  }
+
+  // ---------- Share card ----------
+  function exportShareCard() {
+    var c = document.createElement('canvas');
+    c.width = 1200; c.height = 630;
+    var g = c.getContext('2d');
+    g.fillStyle = '#141413'; g.fillRect(0, 0, 1200, 630);
+    g.strokeStyle = 'rgba(217,119,87,0.45)'; g.lineWidth = 4; g.strokeRect(24, 24, 1152, 582);
+    g.save(); g.translate(92, 92); g.strokeStyle = '#D97757'; g.lineWidth = 5; g.lineCap = 'round';
+    for (var i = 0; i < 4; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(0, -24); g.lineTo(0, 24); g.stroke(); }
+    g.restore();
+    g.fillStyle = '#F5F2EB'; g.font = 'bold 34px Georgia, serif';
+    g.fillText('Claude - Account Hold Notice', 136, 103);
+    var portrait = IMG.portrait;
+    if (portrait && portrait.complete && portrait.naturalWidth) {
+      g.save(); g.beginPath(); g.arc(1060, 150, 78, 0, Math.PI * 2); g.clip();
+      g.drawImage(portrait, 982, 72, 156, 156); g.restore();
+      g.strokeStyle = '#D97757'; g.lineWidth = 4; g.beginPath(); g.arc(1060, 150, 78, 0, Math.PI * 2); g.stroke();
+    }
+    g.fillStyle = '#D97757'; g.font = 'bold 52px Georgia, serif';
+    g.fillText(game.revivedThisRun ? "We've made a final decision." : 'Your account is on hold.', 72, 205);
+    g.fillStyle = '#C7C2B8'; g.font = '24px sans-serif';
+    g.fillText('Dec 17, 2026, 1:17 AM - Unusual activity detected while Dario tried to use Claude.', 72, 252);
+    var stats = [
+      ['SCORE', String(Math.floor(game.score))],
+      ['UPTIME', game.uptimeSec.toFixed(1) + 's'],
+      ['PROMPTS', String(game.prompts)],
+      ['STAGE', 'Stage ' + game.stage]
+    ];
+    stats.forEach(function(item, idx) {
+      var bx = 72 + idx * 270;
+      g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(bx, 300, 246, 148);
+      g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 2; g.strokeRect(bx, 300, 246, 148);
+      g.fillStyle = '#D97757'; g.font = 'bold 46px monospace'; g.fillText(item[1], bx + 22, 378);
+      g.fillStyle = '#A8A29E'; g.font = 'bold 18px sans-serif'; g.fillText(item[0], bx + 22, 422);
+    });
+    g.fillStyle = '#9CA3AF'; g.font = '22px sans-serif';
+    g.fillText('Tool Calls: ' + game.toolCalls + '  |  File Edits: ' + game.fileEdits + '  |  Account #' + game.altAccountNum, 72, 505);
+    g.fillStyle = '#F5F2EB'; g.font = 'bold 24px sans-serif';
+    g.fillText('Dario Survival: Dino Run - the runner where 4,000 likes get you unbanned', 72, 560);
+    var a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'dario-claude-ban-' + Math.floor(game.score) + '.png';
+    a.click();
+    game.lastShareCard = a.href;
+  }
+
+  // ---------- Input ----------
+  function requestJumpStart() {
+    if (game.phase === 'IDLE') { startNewRun(false); return; }
+    if (game.phase !== 'RUNNING') return;
+    game.keys.jump = true;
+    game.player.jumpBuffer = JUMP_BUFFER_MAX;
+  }
+  function requestJumpEnd() {
+    game.keys.jump = false;
+    if (game.player.vy < -220) game.player.vy *= JUMP_CUT_MULT;
+  }
+  function requestDuckStart() {
+    if (game.phase !== 'RUNNING') return;
+    game.keys.duck = true;
+    if (!game.player.grounded && game.player.posture !== 'FAST_FALL') {
+      game.player.posture = 'FAST_FALL';
+      game.player.vy = Math.max(game.player.vy, FAST_FALL_VEL);
+      play('duck', 0.7);
+    } else if (game.player.grounded) {
+      play('duck', 0.6);
+    }
+  }
+  function requestDuckEnd() { game.keys.duck = false; }
+
+  window.addEventListener('keydown', function(e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) requestJumpStart(); }
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) requestDuckStart(); }
+  });
+  window.addEventListener('keyup', function(e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') requestJumpEnd();
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') requestDuckEnd();
+  });
+
+  var touchStartY = null;
+  canvas.addEventListener('pointerdown', function(e) {
+    touchStartY = e.clientY;
+    if (game.phase === 'IDLE') startNewRun(false);
+    else if (game.phase === 'RUNNING') requestJumpStart();
+  });
+  canvas.addEventListener('pointermove', function(e) {
+    if (touchStartY !== null && e.clientY - touchStartY > 36) { requestJumpEnd(); requestDuckStart(); }
+  });
+  canvas.addEventListener('pointerup', function() { touchStartY = null; requestJumpEnd(); requestDuckEnd(); });
+
+  var btnJump = document.getElementById('btnJump'), btnDuck = document.getElementById('btnDuck');
+  btnJump.addEventListener('pointerdown', function(e) { e.preventDefault(); requestJumpStart(); });
+  btnJump.addEventListener('pointerup', function(e) { e.preventDefault(); requestJumpEnd(); });
+  btnJump.addEventListener('pointercancel', requestJumpEnd);
+  btnDuck.addEventListener('pointerdown', function(e) { e.preventDefault(); requestDuckStart(); });
+  btnDuck.addEventListener('pointerup', function(e) { e.preventDefault(); requestDuckEnd(); });
+  btnDuck.addEventListener('pointercancel', requestDuckEnd);
+
+  document.getElementById('startBtn').addEventListener('click', function() { startNewRun(false); });
+  document.getElementById('newAltBtn').addEventListener('click', function() { startNewRun(true); });
+  document.getElementById('reviveBtn').addEventListener('click', startRevive4000Likes);
+  document.getElementById('shareCardBtn').addEventListener('click', exportShareCard);
+
+  // ---------- Spawning ----------
+  // Obstacle catalogue: sprite key, visual size, collision box (relative to visual box)
+  var OBSTACLES = {
+    BARRIER_429: { img: 'barrier429', w: 64, h: 55, aerial: false },
+    POPUP_996:   { img: 'popup996',   w: 46, h: 62, aerial: false },
+    GATE_WAIT:   { img: 'gate',       w: 70, h: 58, aerial: false },
+    TRAIN_BAN:   { img: 'train',      w: 54, h: 64, aerial: false },
+    BANNER_BEGOOD: { img: 'banner',   w: 112, h: 78, aerial: true },
+    DRONE_RISK:  { img: 'drone',      w: 80, h: 61, aerial: true }
+  };
+
+  function addObstacle(kind, x) {
+    var d = OBSTACLES[kind];
+    var o = { kind: kind, x: x == null ? W + 40 : x, w: d.w, h: d.h, aerial: d.aerial };
+    if (d.aerial) {
+      // Low flyer: bottom at GROUND_Y - 42. Hits a standing Dario (58px hurtbox), clears a ducking one (30px).
+      o.y = (GROUND_Y - 42) - d.h;
+    } else {
+      o.y = GROUND_Y - d.h;
+    }
+    game.obstacles.push(o);
+    return o;
+  }
+
+  function spawnObstacle() {
+    var stage = game.stage;
+    if (stage >= 2 && Math.random() < (stage === 2 ? 0.36 : 0.42)) {
+      addObstacle(stage === 3 && Math.random() < 0.45 ? 'DRONE_RISK' : 'BANNER_BEGOOD');
+      return;
+    }
+    var types = ['BARRIER_429', 'POPUP_996', 'GATE_WAIT'];
+    if (stage === 3) types.push('TRAIN_BAN');
+    addObstacle(types[Math.floor(Math.random() * types.length)]);
+  }
+
+  function spawnCollectible() {
+    var r = Math.random();
+    var kind = r < 0.62 ? 'CLAUDE_REPLY' : (r < 0.82 ? 'TOKEN' : 'SCROLL');
+    var high = Math.random() < 0.45;
+    game.collectibles.push({ kind: kind, x: W + 30, y: high ? GROUND_Y - 108 : GROUND_Y - 44, bob: Math.random() * Math.PI * 2 });
+  }
+
+  function spawnPowerup() {
+    if (game.stage === 1) return;
+    if (game.stage === 3 && game.isolatedTimer <= 0) {
+      var missing = ['token', 'context', 'shield'].filter(function(k) { return !game.isoParts[k]; });
+      if (missing.length > 0 && Math.random() < 0.7) {
+        game.collectibles.push({ kind: 'ISO_PART', part: missing[0], x: W + 30, y: GROUND_Y - 100, bob: 0 });
+        return;
+      }
+    }
+    game.collectibles.push({ kind: 'SHIELD', x: W + 30, y: GROUND_Y - 96, bob: 0 });
+  }
+
+  // ---------- Collision ----------
+  function getPlayerBox() {
+    var p = game.player;
+    var isDuck = p.posture === 'DUCK';
+    var w = isDuck ? p.duckW : p.standW;
+    var h = isDuck ? p.duckH : p.standH;
+    return { x: p.x + 6, y: p.y - h + 6, w: w - 12, h: h - 8 };
+  }
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    if (game.tickerTimer > 0) { game.tickerTimer -= dt; if (game.tickerTimer <= 0) newsTicker.classList.remove('show'); }
+    if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+
+    for (var i = game.particles.length - 1; i >= 0; i--) {
+      var pt = game.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 520 * dt; pt.life -= dt;
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+    for (var j = game.floatingTexts.length - 1; j >= 0; j--) {
+      var ft = game.floatingTexts[j];
+      ft.y -= 36 * dt; ft.life -= dt;
+      if (ft.life <= 0) game.floatingTexts.splice(j, 1);
+    }
+
+    if (game.phase !== 'RUNNING') return;
+    if (game.hitstopTimer > 0) { game.hitstopTimer -= dt; return; }
+
+    game.uptimeSec += dt;
+    var stageBoost = game.stage === 1 ? 0 : (game.stage === 2 ? 95 : 185);
+    var rushBoost = game.isolatedTimer > 0 ? 115 : 0;
+    game.speed = Math.min(760, game.baseSpeed + stageBoost + game.uptimeSec * 4.2 + rushBoost);
+    var scoreMult = game.isolatedTimer > 0 ? 2 : 1;
+    game.score += dt * 19 * scoreMult;
+    game.groundOffset = (game.groundOffset + game.speed * dt) % 48;
+
+    if (game.stage === 1 && (game.score >= STAGE2_SCORE || game.uptimeSec >= 18)) transitionStage(2);
+    else if (game.stage === 2 && (game.score >= STAGE3_SCORE || game.uptimeSec >= 38)) transitionStage(3);
+    if (!game.easterTriggered && game.score >= EASTER_SCORE) triggerEasterEgg();
+
+    if (game.iFrames > 0) game.iFrames = Math.max(0, game.iFrames - dt);
+    if (game.hasShield && game.shieldTimer > 0) {
+      game.shieldTimer -= dt;
+      if (game.shieldTimer <= 0) { game.hasShield = false; game.iFrames = Math.max(game.iFrames, 0.7); }
+    }
+    if (game.isolatedTimer > 0) {
+      game.isolatedTimer -= dt;
+      if (game.isolatedTimer <= 0) {
+        game.isolatedTimer = 0;
+        game.iFrames = Math.max(game.iFrames, 1.4);
+        addFloatText(game.player.x + 40, game.player.y - 100, 'Isolation Rush over (brief immunity)', '#34D399');
+      }
+    }
+
+    game.clouds.forEach(function(cl) { cl.x -= (cl.speed + game.speed * 0.08) * dt; if (cl.x + cl.w < -20) cl.x = W + 40; });
+    if (game.stage === 3) game.vipCruisers.forEach(function(v) { v.x -= v.speed * dt; if (v.x < -300) v.x = W + 120; });
+
+    var p = game.player;
+    p.animTime += dt * (game.speed / 280);
+    p.coyoteTimer = p.grounded ? COYOTE_MAX : Math.max(0, p.coyoteTimer - dt);
+    if (p.jumpBuffer > 0) p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    if (p.jumpBuffer > 0 && p.coyoteTimer > 0) {
+      p.vy = JUMP_VEL; p.grounded = false; p.coyoteTimer = 0; p.jumpBuffer = 0; p.posture = 'JUMP';
+      play('jump', 0.7);
+    }
+    if (!p.grounded) {
+      p.vy += (p.posture === 'FAST_FALL' ? GRAVITY * 2.1 : GRAVITY) * dt;
+      p.y += p.vy * dt;
+      if (p.y >= GROUND_Y) { p.y = GROUND_Y; p.vy = 0; p.grounded = true; p.posture = game.keys.duck ? 'DUCK' : 'RUN'; }
+    } else {
+      p.posture = game.keys.duck ? 'DUCK' : 'RUN';
+    }
+
+    game.spawnTimer -= dt;
+    if (game.spawnPaused) game.spawnTimer = 1;
+    if (game.spawnTimer <= 0) {
+      spawnObstacle();
+      var minGapSec = Math.max(0.76, 460 / game.speed);
+      var maxGapSec = Math.max(1.22, 760 / game.speed);
+      game.spawnTimer = minGapSec + Math.random() * (maxGapSec - minGapSec);
+    }
+    game.collectTimer -= dt;
+    if (game.collectTimer <= 0) { spawnCollectible(); game.collectTimer = 0.85 + Math.random() * 0.9; }
+    game.powerupTimer -= dt;
+    if (game.powerupTimer <= 0) { spawnPowerup(); game.powerupTimer = game.stage === 3 ? 4.8 : 7.5; }
+
+    var pBox = getPlayerBox();
+    for (var k = game.obstacles.length - 1; k >= 0; k--) {
+      var o = game.obstacles[k];
+      o.x -= game.speed * dt;
+      if (o.x + o.w < -80) { game.obstacles.splice(k, 1); continue; }
+      var insetX = o.aerial ? 10 : 6;
+      var oBox = o.aerial
+        ? { x: o.x + insetX, y: o.y + o.h * 0.45, w: o.w - insetX * 2, h: o.h * 0.55 - 2 }
+        : { x: o.x + insetX, y: o.y + 5, w: o.w - insetX * 2, h: o.h - 5 };
+      if (rectsOverlap(pBox, oBox)) {
+        if (game.isolatedTimer > 0) {
+          game.score += 35; game.shakeTimer = 0.12;
+          spawnParticles(o.x + o.w / 2, o.y + o.h / 2, '#34D399', 14);
+          addFloatText(o.x, o.y - 8, 'Smashed! +35', '#34D399');
+          game.obstacles.splice(k, 1);
+          play('collect', 0.6);
+        } else if (game.iFrames > 0 || game.testInvuln) {
+          // immune
+        } else if (game.hasShield) {
+          game.hasShield = false; game.shieldTimer = 0; game.iFrames = 1.6; game.shakeTimer = 0.2;
+          spawnParticles(p.x + 22, p.y - 40, '#7DD7FF', 18);
+          addFloatText(p.x + 40, p.y - 100, 'Safety Shield blocked the ban!', '#38BDF8');
+          game.obstacles.splice(k, 1);
+          play('shield', 0.8);
+        } else {
+          triggerBan();
+          return;
+        }
+      }
+    }
+
+    for (var m = game.collectibles.length - 1; m >= 0; m--) {
+      var c = game.collectibles[m];
+      c.x -= game.speed * dt;
+      c.bob += dt * 5;
+      if (c.x < -60) { game.collectibles.splice(m, 1); continue; }
+      var cy = c.y + Math.sin(c.bob) * 5;
+      var cBox = { x: c.x - 18, y: cy - 20, w: 36, h: 40 };
+      if (rectsOverlap(pBox, cBox)) {
+        if (c.kind === 'CLAUDE_REPLY') {
+          var pts = 25 * scoreMult;
+          game.score += pts; game.prompts += 1; game.toolCalls += 2;
+          game.fileEdits += (game.prompts % 2 === 0 ? 1 : 0);
+          game.promptCounter += 1;
+          spawnParticles(c.x, cy, '#D97757', 8);
+          addFloatText(c.x, cy - 22, '+' + pts + ' Claude reply', '#D97757');
+          play(game.promptCounter % 4 === 0 ? 'callClaude' : 'collect', 0.7);
+        } else if (c.kind === 'TOKEN') {
+          var tp = 40 * scoreMult;
+          game.score += tp; game.toolCalls += 3;
+          spawnParticles(c.x, cy, '#A48CFF', 10);
+          addFloatText(c.x, cy - 22, '+' + tp + ' Token capsule', '#A48CFF');
+          play('collect', 0.8);
+        } else if (c.kind === 'SCROLL') {
+          var sp2 = 40 * scoreMult;
+          game.score += sp2; game.fileEdits += 2;
+          spawnParticles(c.x, cy, '#F59E0B', 10);
+          addFloatText(c.x, cy - 22, '+' + sp2 + ' Context scroll', '#F59E0B');
+          play('collect', 0.8);
+        } else if (c.kind === 'SHIELD') {
+          game.hasShield = true; game.shieldTimer = 12;
+          spawnParticles(c.x, cy, '#7DD7FF', 14);
+          addFloatText(c.x, cy - 24, 'Safety Shield acquired', '#38BDF8');
+          play('shield', 0.8);
+        } else if (c.kind === 'ISO_PART') {
+          game.isoParts[c.part] = true;
+          spawnParticles(c.x, cy, '#34D399', 14);
+          addFloatText(c.x, cy - 24, 'Isolation kit: ' + { token: 'Token', context: 'Context', shield: 'Shield' }[c.part], '#34D399');
+          play('shield', 0.6);
+          if (game.isoParts.token && game.isoParts.context && game.isoParts.shield) {
+            game.isoParts = { token: false, context: false, shield: false };
+            game.isolatedTimer = 6.5;
+            game.shakeTimer = 0.22;
+            addFloatText(W / 2, 205, 'ISOLATION RUSH! 2x score + invincible', '#34D399');
+            play('win', 0.8);
+          }
+        }
+        game.collectibles.splice(m, 1);
+      }
+    }
+  }
+
+  // ---------- Rendering ----------
+  function drawImgBottom(key, cx, bottom, h, alpha) {
+    var im = IMG[key];
+    if (!im || !im.complete || !im.naturalWidth) return false;
+    var w = h * im.naturalWidth / im.naturalHeight;
+    if (alpha != null) ctx.globalAlpha = alpha;
+    ctx.drawImage(im, cx - w / 2, bottom - h, w, h);
+    ctx.globalAlpha = 1;
+    return true;
+  }
+
+  function drawDario() {
+    var p = game.player;
+    var blink = game.iFrames > 0 && Math.floor(game.iFrames * 16) % 2 === 0;
+    var cx = p.x + 24;
+    ctx.save();
+    if (game.isolatedTimer > 0) {
+      ctx.strokeStyle = '#34D399'; ctx.fillStyle = 'rgba(16, 185, 129, 0.18)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(cx, p.y - 44, 50, 52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (game.hasShield) {
+      ctx.strokeStyle = 'rgba(125, 215, 255, 0.9)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.ellipse(cx, p.y - 44, 48, 50, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+    if (blink) return;
+
+    var key, h = 88;
+    if (game.phase === 'BANNED') { key = 'hit'; }
+    else if (p.posture === 'DUCK') { key = 'duck'; h = 60; }
+    else if (!p.grounded) { key = 'jump'; }
+    else if (game.phase === 'IDLE') { key = 'run1'; }
+    else { key = ['run1', 'run2', 'run3', 'run2'][Math.floor(p.animTime * 3.2) % 4]; }
+    if (p.posture === 'DUCK' && game.phase !== 'BANNED') cx = p.x + 29;
+    drawImgBottom(key, cx, p.y + 2, h);
+  }
+
+  function drawObstacle(o) {
+    var d = OBSTACLES[o.kind];
+    drawImgBottom(d.img, o.x + o.w / 2, o.y + o.h, o.h);
+  }
+
+  var COLLECT_IMG = { CLAUDE_REPLY: 'spark', TOKEN: 'token', SCROLL: 'scroll', SHIELD: 'shield' };
+  function drawCollectible(c) {
+    var cy = c.y + Math.sin(c.bob) * 5;
+    var key = c.kind === 'ISO_PART' ? { token: 'token', context: 'scroll', shield: 'shield' }[c.part] : COLLECT_IMG[c.kind];
+    var h = c.kind === 'CLAUDE_REPLY' ? 38 : 42;
+    if (c.kind === 'ISO_PART') {
+      ctx.save();
+      ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(c.x, cy, 28, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    drawImgBottom(key, c.x, cy + h / 2, h);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  function drawHUD(dark) {
+    var fg = dark ? '#F5F2EB' : '#1F1E1D';
+    var sub = dark ? 'rgba(245,242,235,0.68)' : 'rgba(31,30,29,0.62)';
+    var topPad = game.tickerTimer > 0 ? 44 : 18;
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(31,30,29,0.08)';
+    roundRect(18, topPad, 250, 30, 8); ctx.fill();
+    ctx.fillStyle = game.stage === 3 ? '#34D399' : '#D97757';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(STAGE_NAMES[game.stage], 30, topPad + 20);
+
+    if (game.stage === 3) {
+      var parts = [['Token', game.isoParts.token], ['Context', game.isoParts.context], ['Shield', game.isoParts.shield]];
+      parts.forEach(function(item, idx) {
+        var got = item[1] || game.isolatedTimer > 0;
+        var bx = 18 + idx * 74, by = topPad + 38;
+        ctx.fillStyle = got ? '#10B981' : (dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)');
+        roundRect(bx, by, 68, 22, 6); ctx.fill();
+        ctx.fillStyle = got ? '#052E16' : sub;
+        ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(item[0], bx + 34, by + 15);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    var statusX = 282;
+    if (game.hasShield) {
+      ctx.fillStyle = dark ? '#7DD7FF' : '#0284C7';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Safety Shield (' + Math.ceil(game.shieldTimer) + 's)', statusX, topPad + 20);
+      statusX += 140;
+    }
+    if (game.isolatedTimer > 0) {
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('2x Isolation Rush ' + game.isolatedTimer.toFixed(1) + 's', statusX, topPad + 20);
+    }
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = fg; ctx.font = 'bold 24px monospace';
+    ctx.fillText(String(Math.floor(game.score)).padStart(5, '0'), W - 20, topPad + 22);
+    ctx.fillStyle = sub; ctx.font = 'bold 12px monospace';
+    ctx.fillText('HI ' + String(game.bestScore).padStart(5, '0') + '  |  UPTIME ' + game.uptimeSec.toFixed(1) + 's  |  PROMPTS ' + game.prompts, W - 20, topPad + 42);
+    ctx.restore();
+  }
+
+  function render() {
+    var dark = game.stage === 3;
+    ctx.save();
+    if (game.shakeTimer > 0) {
+      var mag = game.shakeTimer * 18;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+    ctx.fillStyle = dark ? '#141413' : (game.stage === 2 ? '#F3ECE2' : '#FAF6F0');
+    ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    if (dark) {
+      ctx.fillStyle = 'rgba(245, 242, 235, 0.75)';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText('01:17 AM - BAN WAVE ACTIVE', W - 230, game.tickerTimer > 0 ? 110 : 86);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (var i = 0; i < 16; i++) ctx.fillRect((i * 73 + 29) % W, 68 + (i * 37) % 140, 2, 2);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+      ctx.fillRect(0, 128, W, 32);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
+      ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(W, 128); ctx.moveTo(0, 160); ctx.lineTo(W, 160); ctx.stroke();
+      game.vipCruisers.forEach(function(v) {
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(v.label, v.x, 149);
+      });
+    }
+
+    game.clouds.forEach(function(cl) {
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(31,30,29,0.06)';
+      roundRect(cl.x, cl.y, cl.w, 18, 9); ctx.fill();
+    });
+
+    ctx.strokeStyle = dark ? 'rgba(245,242,235,0.28)' : 'rgba(31,30,29,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
+    ctx.fillStyle = dark ? 'rgba(245,242,235,0.16)' : 'rgba(31,30,29,0.14)';
+    for (var x = -game.groundOffset; x < W; x += 48) {
+      ctx.fillRect(x, GROUND_Y + 12, 18, 3);
+      ctx.fillRect(x + 26, GROUND_Y + 24, 9, 2);
+    }
+
+    game.collectibles.forEach(drawCollectible);
+    game.obstacles.forEach(drawObstacle);
+    drawDario();
+
+    game.particles.forEach(function(pt) {
+      ctx.globalAlpha = Math.max(0, pt.life * 1.6);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    });
+    ctx.globalAlpha = 1;
+
+    game.floatingTexts.forEach(function(ft) {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+    });
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
+
+    drawHUD(dark);
+    ctx.restore();
+  }
+
+  var lastTs = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Debug / verification API (same shape as the previous build)
+  window.__DARIO_GAME__ = {
+    getState: function() {
+      return {
+        phase: game.phase, stage: game.stage, revivedThisRun: game.revivedThisRun, altAccountNum: game.altAccountNum,
+        score: Math.floor(game.score), uptimeSec: Number(game.uptimeSec.toFixed(2)), prompts: game.prompts,
+        hasShield: game.hasShield, isolatedTimer: Number(game.isolatedTimer.toFixed(2)), iFrames: Number(game.iFrames.toFixed(2)),
+        posture: game.player.posture, grounded: game.player.grounded, playerY: Number(game.player.y.toFixed(1)),
+        obstacleCount: game.obstacles.length
+      };
+    },
+    getAssets: function() {
+      return {
+        imagesTotal: imgKeys.length, imagesLoaded: imgLoaded, imagesFailed: imgFailed,
+        audioTotal: Object.keys(window.DARIO_ASSETS.audio).length, audioDecoded: audioDecoded, audioFailed: audioFailed,
+        audioPlays: JSON.parse(JSON.stringify(audioPlays)), audioState: audioCtx ? audioCtx.state : 'none'
+      };
+    },
+    forceStage: function(s) { transitionStage(s); },
+    grantShield: function() { game.hasShield = true; game.shieldTimer = 12; },
+    triggerIsolatedRush: function() { game.isolatedTimer = 6.5; },
+    forceBan: function() { triggerBan(); },
+    forceRevive: function() { startRevive4000Likes(); },
+    forceEasterEgg: function() { triggerEasterEgg(); },
+    getShareCard: function() { exportShareCard(); return game.lastShareCard; },
+    setInvulnerable: function(on) { game.testInvuln = !!on; },
+    setSpawnPaused: function(on) { game.spawnPaused = !!on; },
+    clearEntities: function() { game.obstacles = []; game.collectibles = []; },
+    addCollectible: function(kind, part) { game.collectibles.push({ kind: kind, part: part, x: game.player.x + 30, y: GROUND_Y - 40, bob: 0 }); },
+    spawnTestObstacle: function(kind) {
+      var map = { AERIAL_MANIFESTO: 'BANNER_BEGOOD', BAN_HAMMER: 'BARRIER_429' };
+      var k = map[kind] || kind || 'BARRIER_429';
+      addObstacle(k, game.player.x + 240);
+    }
+  };
+})();
+</script>
+</body>
+</html>
