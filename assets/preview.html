@@ -116,75 +116,112 @@
   </style>
 </head>
 <body>
-  <h1>Dario × Anthropic 主题像素街机素材库</h1>
-  <div class="sub">透明背景 PNG 精灵图 · 三张场景背景 · 10 组 8-bit 音效 · manifest.json 索引</div>
+  <h1>Dario × Anthropic 主题像素街机素材库 v1.1</h1>
+  <div class="sub">透明背景 PNG 精灵图 · T&S 检查员与 VIP 车 · 三张场景背景 · 13 组音频（含 30s 循环 Chiptune BGM）</div>
 
   <h2>实时动画预览</h2>
   <div class="anim-row">
     <div class="anim-box">
       <img id="animSide" src="sprites/dario-side-run-1.png" alt="Dario side run" />
       <div>
-        <div class="label">Dario 横版奔跑（提示词荒原）</div>
-        <div class="path">3 帧循环 · 192×192 规格</div>
+        <div class="label">Dario 横版奔跑（小恐龙版）</div>
+        <div class="path">3 帧循环 · 192×192</div>
       </div>
     </div>
     <div class="anim-box">
       <img id="animBack" src="sprites/dario-back-run-1.png" alt="Dario back run" />
       <div>
-        <div class="label">Dario 背后视角（神庙 / 地铁）</div>
-        <div class="path">左右交替步态 · Anthropic 星芒连帽衫</div>
+        <div class="label">Dario 背后奔跑（地铁版）</div>
+        <div class="path">Anthropic 星芒连帽衫</div>
       </div>
     </div>
     <div class="anim-box">
-      <img src="sprites/dario-portrait.png" alt="Dario portrait" />
+      <img id="animInspector" src="sprites/inspector-run-1.png" alt="Inspector back run" />
       <div>
-        <div class="label">Dario CEO 996 头像立绘</div>
-        <div class="path">512×512 · sprites/dario-portrait.png</div>
+        <div class="label">Trust & Safety 检查员追击</div>
+        <div class="path">2 帧奔跑 + 扑抓</div>
+      </div>
+    </div>
+    <div class="anim-box">
+      <img src="sprites/dario-portrait-transparent.png" alt="Dario portrait transparent" />
+      <div>
+        <div class="label">Dario CEO 透明背景头像</div>
+        <div class="path">512×512 · 透明底</div>
       </div>
     </div>
   </div>
 
-  <h2>角色动作帧（Dario Sprites）</h2>
+  <h2>Dario 角色动作帧（横版 / 背面 / 特效）</h2>
   <div class="grid" id="spritesGrid"></div>
 
-  <h2>Claude & Anthropic 拾取物</h2>
+  <h2>Trust & Safety 检查员（地铁跑酷追兵）</h2>
+  <div class="grid" id="inspectorGrid"></div>
+
+  <h2>Claude 收集物与阶段三 / 地铁道具</h2>
   <div class="grid" id="itemsGrid"></div>
 
-  <h2>996 与风控障碍物</h2>
+  <h2>996、风控与 VIP 障碍物</h2>
   <div class="grid" id="obstaclesGrid"></div>
 
   <h2>三款游戏场景背景（1280×720）</h2>
   <div class="grid wide" id="bgGrid"></div>
 
-  <h2>8-bit 街机音效测试</h2>
+  <h2>8-bit 音效与循环 BGM 测试</h2>
   <div class="sfx-row" id="sfxRow"></div>
 
   <script>
     const sprites = [
-      ["奔跑帧 1", "sprites/dario-side-run-1.png"],
-      ["奔跑帧 2", "sprites/dario-side-run-2.png"],
-      ["奔跑帧 3", "sprites/dario-side-run-3.png"],
-      ["跳跃（泼咖啡）", "sprites/dario-side-jump.png"],
-      ["下蹲（笔记本挡头）", "sprites/dario-side-duck.png"],
-      ["风控受击", "sprites/dario-side-hit.png"],
-      ["背后奔跑 1", "sprites/dario-back-run-1.png"],
-      ["背后奔跑 2", "sprites/dario-back-run-2.png"],
-      ["背后跳跃", "sprites/dario-back-jump.png"],
-      ["背后滑铲/下蹲", "sprites/dario-back-slide.png"]
+      ["横版奔跑 1", "sprites/dario-side-run-1.png"],
+      ["横版奔跑 2", "sprites/dario-side-run-2.png"],
+      ["横版奔跑 3", "sprites/dario-side-run-3.png"],
+      ["横版跳跃（泼咖啡）", "sprites/dario-side-jump.png"],
+      ["横版下蹲（笔记本挡头）", "sprites/dario-side-duck.png"],
+      ["横版风控受击", "sprites/dario-side-hit.png"],
+      ["举手机申诉（4000赞复活）", "sprites/dario-side-appeal.png"],
+      ["背面奔跑 1", "sprites/dario-back-run-1.png"],
+      ["背面奔跑 2", "sprites/dario-back-run-2.png"],
+      ["背面跳跃", "sprites/dario-back-jump.png"],
+      ["背面滑铲", "sprites/dario-back-slide.png"],
+      ["背面绊倒", "sprites/dario-back-stumble.png"],
+      ["背面被封瞬间", "sprites/dario-back-banned.png"],
+      ["背面踩 VPN 滑板", "sprites/dario-back-hoverboard.png"],
+      ["背面云朵喷气背包", "sprites/dario-back-jetpack.png"],
+      ["头像（深色底）", "sprites/dario-portrait.png"],
+      ["头像（透明底 · 默认）", "sprites/dario-portrait-transparent.png"],
+      ["头像（震惊 · 封号页）", "sprites/dario-portrait-shocked.png"],
+      ["头像（松一口气 · 复活）", "sprites/dario-portrait-relieved.png"],
+      ["头像（疲惫喝咖啡）", "sprites/dario-portrait-tired.png"],
+      ["头像（悄悄开小号 Alt）", "sprites/dario-portrait-alt.png"]
+    ];
+    const inspector = [
+      ["T&S 检查员奔跑 1", "sprites/inspector-run-1.png"],
+      ["T&S 检查员奔跑 2", "sprites/inspector-run-2.png"],
+      ["T&S 检查员扑抓 Dario", "sprites/inspector-tackle.png"]
     ];
     const items = [
       ["Claude 星芒回复", "sprites/claude-spark.png"],
       ["Context Token 胶囊", "sprites/token-capsule.png"],
       ["Prompt / 宪法卷轴", "sprites/context-scroll.png"],
-      ["事故护盾", "sprites/safety-shield.png"]
+      ["Safety Shield 护盾", "sprites/safety-shield.png"],
+      ["VPN 滑板", "sprites/hoverboard-vpn.png"],
+      ["VPN 胶囊（阶段三）", "sprites/powerup-vpn-capsule.png"],
+      ["API 密钥（阶段三）", "sprites/powerup-api-key.png"],
+      ["隔离盒（阶段三）", "sprites/powerup-iso-box.png"],
+      ["云朵喷气背包图标", "sprites/powerup-cloud-jetpack.png"],
+      ["Prompt 磁铁图标", "sprites/powerup-magnet.png"],
+      ["金色 BIG-V 通行证", "sprites/powerup-bigv-pass.png"]
     ];
     const obstacles = [
       ["Rate Limit 429 路障", "obstacles/barrier-429.png"],
-      ["BE GOOD 安全横幅无人机", "obstacles/banner-begood.png"],
-      ["996 弹窗告警堆", "obstacles/popup-996.png"],
+      ["BE GOOD 无人机横幅", "obstacles/banner-begood.png"],
+      ["996 告警弹窗堆", "obstacles/popup-996.png"],
       ["WAIT 审批闸机", "obstacles/gate-approval.png"],
       ["BAN 封禁列车", "obstacles/train-ban.png"],
-      ["高危账号巡检无人机", "obstacles/drone-risk.png"]
+      ["高危账号巡检无人机", "obstacles/drone-risk.png"],
+      ["侧面 BAN HAMMER", "obstacles/ban-hammer-side.png"],
+      ["BAN HAMMER 徽章图标", "obstacles/ban-hammer-icon.png"],
+      ["THIS DECISION IS FINAL 路牌", "obstacles/sign-final-decision.png"],
+      ["金色 VIP 大 V 敞篷车", "obstacles/vip-car-gold.png"]
     ];
     const bgs = [
       ["提示词荒原（02:47 大厂夜空）", "backgrounds/bg-wasteland.png"],
@@ -192,16 +229,19 @@
       ["上下文地铁（数据地下线）", "backgrounds/bg-subway.png"]
     ];
     const sfx = [
-      ["跳跃 jump", "audio/jump.wav"],
-      ["下蹲 duck", "audio/duck.wav"],
-      ["换道 lane", "audio/lane.wav"],
-      ["拾取 collect", "audio/collect.wav"],
-      ["请求 Claude", "audio/call-claude.wav"],
-      ["护盾 shield", "audio/shield.wav"],
-      ["受击 hit", "audio/hit.wav"],
-      ["阶段升级 stage-up", "audio/stage-up.wav"],
-      ["交付胜利 win", "audio/win.wav"],
-      ["账号封禁 ban", "audio/ban.wav"]
+      ["跳跃 jump", "audio/jump.wav", false],
+      ["下蹲 duck", "audio/duck.wav", false],
+      ["换道 lane", "audio/lane.wav", false],
+      ["拾取 collect", "audio/collect.wav", false],
+      ["请求 Claude", "audio/call-claude.wav", false],
+      ["护盾 shield", "audio/shield.wav", false],
+      ["受击 hit", "audio/hit.wav", false],
+      ["阶段升级 stage-up", "audio/stage-up.wav", false],
+      ["交付胜利 win", "audio/win.wav", false],
+      ["账号封禁 ban", "audio/ban.wav", false],
+      ["点赞计数 like-tick", "audio/like-tick.wav", false],
+      ["快讯提示 news-alert", "audio/news-alert.wav", false],
+      ["循环 BGM (30.7s)", "audio/bgm-chiptune.wav", true]
     ];
 
     function mount(targetId, list, isBg = false) {
@@ -214,26 +254,46 @@
       }
     }
     mount("spritesGrid", sprites);
+    mount("inspectorGrid", inspector);
     mount("itemsGrid", items);
     mount("obstaclesGrid", obstacles);
     mount("bgGrid", bgs, true);
 
     const sfxRoot = document.getElementById("sfxRow");
-    for (const [label, src] of sfx) {
+    let bgmAudio = null;
+    for (const [label, src, isLoop] of sfx) {
       const btn = document.createElement("button");
-      btn.textContent = "▶ " + label;
-      btn.onclick = () => { const a = new Audio(src); a.play(); };
+      btn.textContent = (isLoop ? "🔁 " : "▶ ") + label;
+      btn.onclick = () => {
+        if (isLoop) {
+          if (bgmAudio && !bgmAudio.paused) {
+            bgmAudio.pause();
+            bgmAudio.currentTime = 0;
+            btn.textContent = "🔁 " + label;
+          } else {
+            bgmAudio = new Audio(src);
+            bgmAudio.loop = true;
+            bgmAudio.volume = 0.35;
+            bgmAudio.play();
+            btn.textContent = "⏹ 停止 BGM";
+          }
+          return;
+        }
+        new Audio(src).play();
+      };
       sfxRoot.appendChild(btn);
     }
 
     const sideFrames = ["sprites/dario-side-run-1.png", "sprites/dario-side-run-2.png", "sprites/dario-side-run-3.png", "sprites/dario-side-run-2.png"];
     const backFrames = ["sprites/dario-back-run-1.png", "sprites/dario-back-run-2.png"];
+    const inspFrames = ["sprites/inspector-run-1.png", "sprites/inspector-run-2.png"];
     let tick = 0;
     setInterval(() => {
       tick++;
       document.getElementById("animSide").src = sideFrames[tick % sideFrames.length];
       document.getElementById("animBack").src = backFrames[tick % backFrames.length];
-    }, 130);
+      document.getElementById("animInspector").src = inspFrames[tick % inspFrames.length];
+    }, 140);
   </script>
 </body>
 </html>

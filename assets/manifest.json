@@ -1,6 +1,6 @@
 {
   "name": "dario-anthropic-asset-kit",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "theme": {
     "brand": "Claude 体验服 / Dario Survival Arcade",
     "palette": {
@@ -17,7 +17,32 @@
     "darioPortrait": {
       "path": "assets/sprites/dario-portrait.png",
       "size": [512, 512],
-      "usage": "Title card, HUD avatar, result screen"
+      "usage": "Title card, framed HUD avatar"
+    },
+    "darioPortraitTransparent": {
+      "path": "assets/sprites/dario-portrait-transparent.png",
+      "size": [512, 512],
+      "usage": "Transparent-background default Dario portrait"
+    },
+    "darioPortraitShocked": {
+      "path": "assets/sprites/dario-portrait-shocked.png",
+      "size": [512, 512],
+      "usage": "Ban screen / failed hold notice"
+    },
+    "darioPortraitRelieved": {
+      "path": "assets/sprites/dario-portrait-relieved.png",
+      "size": [512, 512],
+      "usage": "4,000-like X revive & unbanned celebration"
+    },
+    "darioPortraitTired": {
+      "path": "assets/sprites/dario-portrait-tired.png",
+      "size": [512, 512],
+      "usage": "996 exhaustion / sipping coffee HUD reaction"
+    },
+    "darioPortraitAlt": {
+      "path": "assets/sprites/dario-portrait-alt.png",
+      "size": [512, 512],
+      "usage": "Alt account #N sneaky restart card"
     }
   },
   "spriteSheets": {
@@ -35,6 +60,13 @@
       ],
       "usage": "Mode 1 (Prompt Wasteland / T-Rex Runner)"
     },
+    "darioSideExtras": {
+      "individual": [
+        "assets/sprites/dario-side-appeal.png"
+      ],
+      "size": [192, 192],
+      "usage": "4,000-like X appeal & revive screen"
+    },
     "darioBack": {
       "path": "assets/sprites/dario-back-sheet.png",
       "cellSize": [192, 192],
@@ -47,6 +79,29 @@
       ],
       "usage": "Mode 2 (Deadline Temple) & Mode 3 (Context Subway)"
     },
+    "darioBackExtras": {
+      "path": "assets/sprites/dario-back-extras-sheet.png",
+      "cellSize": [320, 512],
+      "frames": ["stumble", "banned", "hoverboard", "jetpack"],
+      "individual": [
+        "assets/sprites/dario-back-stumble.png",
+        "assets/sprites/dario-back-banned.png",
+        "assets/sprites/dario-back-hoverboard.png",
+        "assets/sprites/dario-back-jetpack.png"
+      ],
+      "usage": "Subway stumble, ban freeze, VPN hoverboard, Cloud Jetpack poses"
+    },
+    "inspector": {
+      "path": "assets/sprites/inspector-sheet.png",
+      "cellSize": [320, 512],
+      "frames": ["run-1", "run-2", "tackle"],
+      "individual": [
+        "assets/sprites/inspector-run-1.png",
+        "assets/sprites/inspector-run-2.png",
+        "assets/sprites/inspector-tackle.png"
+      ],
+      "usage": "Trust & Safety Inspector chaser behind Dario in Context Subway"
+    },
     "claudeItems": {
       "path": "assets/sprites/claude-items-sheet.png",
       "cellSize": [160, 160],
@@ -57,7 +112,22 @@
         "assets/sprites/context-scroll.png",
         "assets/sprites/safety-shield.png"
       ],
-      "usage": "Collectibles and power-ups across all 3 modes"
+      "usage": "Core collectibles across all modes"
+    },
+    "powerups": {
+      "path": "assets/sprites/powerups-sheet.png",
+      "cellSize": [256, 256],
+      "frames": ["vpn-capsule", "api-key", "iso-box", "cloud-jetpack", "magnet", "bigv-pass"],
+      "individual": [
+        "assets/sprites/hoverboard-vpn.png",
+        "assets/sprites/powerup-vpn-capsule.png",
+        "assets/sprites/powerup-api-key.png",
+        "assets/sprites/powerup-iso-box.png",
+        "assets/sprites/powerup-cloud-jetpack.png",
+        "assets/sprites/powerup-magnet.png",
+        "assets/sprites/powerup-bigv-pass.png"
+      ],
+      "usage": "Stage 3 combo pickups (VPN/API/Isolation) and Subway power-ups (VPN Hoverboard, Cloud Jetpack, Prompt Magnet, BIG-V Pass)"
     },
     "obstacles": {
       "path": "assets/obstacles/obstacles-sheet.png",
@@ -71,7 +141,16 @@
         "assets/obstacles/train-ban.png",
         "assets/obstacles/drone-risk.png"
       ],
-      "usage": "Mode-specific obstacles and ban hazards"
+      "usage": "Core obstacles across all 3 modes"
+    },
+    "obstaclesExtras": {
+      "individual": [
+        "assets/obstacles/ban-hammer-side.png",
+        "assets/obstacles/ban-hammer-icon.png",
+        "assets/obstacles/sign-final-decision.png",
+        "assets/obstacles/vip-car-gold.png"
+      ],
+      "usage": "Dino Stage 2/3 obstacles, VIP golden car, and ban-screen BAN HAMMER icon"
     }
   },
   "backgrounds": {
@@ -101,6 +180,9 @@
     "hit": "assets/audio/hit.wav",
     "stageUp": "assets/audio/stage-up.wav",
     "win": "assets/audio/win.wav",
-    "ban": "assets/audio/ban.wav"
+    "ban": "assets/audio/ban.wav",
+    "likeTick": "assets/audio/like-tick.wav",
+    "newsAlert": "assets/audio/news-alert.wav",
+    "bgmChiptune": "assets/audio/bgm-chiptune.wav"
   }
 }
